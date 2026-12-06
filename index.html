@@ -415,15 +415,10 @@
             </div>
 
             <div class="frame-box">
-              <div class="frame-pattern" id="backFrame"></div>
               <div class="sentence-pinyin" id="backSentencePinyin"></div>
               <div class="sentence-hanzi" id="backSentenceHanzi"></div>
               <div class="sentence-english" id="backSentenceEnglish"></div>
 
-              <div class="slot-swap-area">
-                <div class="slot-label">Interactive Slot Swap (live Pinyin & Audio):</div>
-                <div class="swap-pills" id="swapPills"></div>
-              </div>
             </div>
 
             <div class="retention-row">
@@ -494,15 +489,7 @@
     <!-- TAB 3: SENTENCE FRAME MATRIX -->
     <section id="tab-matrix" class="tab-panel">
       <div class="matrix-card">
-        <h2 style="margin:0 0 10px;font-size:1.1rem;">Sentence Frame Matrix</h2>
-        <p style="margin:0 0 12px;font-size:0.84rem;color:var(--text-muted);text-align:center;">Choose a frame, then randomize among complete, reviewed examples.</p>
-        <div class="frame-tabs">
-          <button class="pill active" data-frame="A">Frame A: Location Action</button>
-          <button class="pill" data-frame="B">Frame B: Desire + Action</button>
-          <button class="pill" data-frame="C">Frame C: Object Position</button>
-        </div>
-
-        <div style="font-size:0.82rem;color:var(--text-muted);text-align:center;margin-bottom:8px;" id="matrixFormulaDesc"></div>
+        <h2 style="margin:0 0 10px;font-size:1.1rem;">Official Sentence Library</h2>
         <div class="matrix-slots" id="matrixSlots"></div>
 
         <div class="matrix-output">
@@ -511,7 +498,7 @@
           <div class="sentence-english" id="matrixEnglish"></div>
           <div class="audio-row" style="margin-top:14px;">
             <button class="btn btn-primary" id="btnMatrixSpeak">🔊 Play Example Sentence</button>
-            <button class="btn" id="btnMatrixRandom">🎲 Randomize</button>
+            <button class="btn" id="btnMatrixRandom">Next official example</button>
           </div>
           <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;">
             <span style="font-size:0.85rem;font-weight:700;">Pronunciation speed:</span>
@@ -524,8 +511,7 @@
 
     <section id="tab-listening" class="tab-panel">
       <div class="exam-panel">
-        <div class="exam-toolbar"><h2 style="margin:0;font-size:1.1rem;">Listening Exam Simulator · 听力</h2><select class="pill" id="listeningPartSelect"><option value="1">Part 1 · Picture judgment</option><option value="2">Part 2 · Three-picture choice</option><option value="3">Part 3 · Dialogue to picture</option><option value="4">Part 4 · Question anchor</option></select></div>
-        <p class="exam-instructions" id="listeningInstructions">Listen to the Chinese prompt twice. No English hints are shown.</p>
+        <div class="exam-toolbar"><h2 style="margin:0;font-size:1.1rem;">Listening Past-Paper Questions · 听力</h2><select class="pill" id="listeningPartSelect"><option value="1">Part 1 · Transcript prompts</option><option value="2">Part 2 · Transcript statements</option><option value="3">Part 3 · Transcript dialogues</option><option value="4">Part 4 · Question and statement</option></select></div>
         <div class="exam-counter" id="listeningCounter"></div>
         <div id="listeningQuestion"></div>
         <div class="exam-controls"><button class="btn btn-primary" id="btnListeningPlay">🔊 Play audio twice</button><button class="btn" id="btnListeningNext">Next question →</button></div>
@@ -534,8 +520,7 @@
 
     <section id="tab-reading" class="tab-panel">
       <div class="exam-panel">
-        <div class="exam-toolbar"><h2 style="margin:0;font-size:1.1rem;">Reading & Structure Sprint · 阅读</h2><select class="pill" id="readingPartSelect"><option value="1">Part 1 · Word-picture check</option><option value="2">Part 2 · Sentence to scene</option><option value="3">Part 3 · Dialogue Q&amp;A</option><option value="4">Part 4 · Cloze</option></select></div>
-        <p class="exam-instructions" id="readingInstructions">Choose the best answer. Pinyin is shown with Chinese, as in the exam papers.</p>
+        <div class="exam-toolbar"><h2 style="margin:0;font-size:1.1rem;">Reading Past-Paper Questions · 阅读</h2><select class="pill" id="readingPartSelect"><option value="3">Part 3 · Dialogue Q&amp;A</option><option value="4">Part 4 · Cloze</option></select></div>
         <div class="exam-counter" id="readingCounter"></div>
         <div id="readingQuestion"></div>
         <div class="exam-controls"><button class="btn" id="btnReadingNext">Next question →</button></div>
@@ -544,9 +529,9 @@
 
     <section id="tab-mock" class="tab-panel">
       <div class="exam-panel">
-        <div class="exam-toolbar"><h2 style="margin:0;font-size:1.1rem;">Full HSK 1 Mock Exam · 模拟考试</h2><span class="exam-timer" id="mockTimer">40:00</span></div>
-        <p class="exam-instructions" id="mockInstructions">40 questions · 20 listening + 20 reading · 40 minutes total. Start when ready.</p>
-        <div id="mockContent"><button class="btn btn-primary" id="btnStartMock">Start 40-minute exam</button></div>
+        <div class="exam-toolbar"><h2 style="margin:0;font-size:1.1rem;">Past-Paper Review Set · 过去试题</h2><span class="exam-timer" id="mockTimer">40:00</span></div>
+        <p class="exam-instructions" id="mockInstructions"></p>
+        <div id="mockContent"><button class="btn btn-primary" id="btnStartMock">Start review</button></div>
       </div>
     </section>
   </main>
@@ -597,6 +582,8 @@
   </div>
 
 <script src="raw_cards.js"></script>
+<script src="official_wordlist_examples.js"></script>
+<script src="past_paper_bank.js"></script>
 <script>
 // ============================================================
 // 1. CLUSTER METADATA & EXACT 300-WORD HSK 1 DATABASE
@@ -672,14 +659,8 @@ const CARDS = RAW_CARDS.map(r => {
     pos: r[3] || "phrase",
     word_english: r[4],
     cluster: r[5],
-    sentence_frame: r[6],
-    tplH: r[7],
-    tplP: r[8],
-    tplE: r[9],
-    defaultSlot: r[10],
-    interchangeable_options: r[11],
-    emoji: r[12],
-    scene: r[12]
+    emoji: r[6],
+    scene: r[6]
   };
   CARD_BY_HANZI[obj.word_hanzi] = obj;
   return obj;
@@ -699,13 +680,17 @@ function capitalize(str) {
   if (!str) return str;
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
-function resolveCardSentence(card, chosenSlot) {
-  const slot = chosenSlot || card.defaultSlot;
-  const sH = card.tplH.replace("{S}", slot);
-  const sP = capitalize(card.tplP.replace("{S}", getWordPinyin(slot)));
-  const sE = capitalize(card.tplE.replace("{S}", getWordEnglish(slot)));
-  const hl = card.tplH.includes(card.word_hanzi) ? card.word_hanzi : slot;
-  return { hanzi: sH, pinyin: sP, english: sE, highlight: hl, slot };
+function resolveCardSentence(card) {
+  const source = OFFICIAL_WORDLIST_EXAMPLES[card.word_hanzi];
+  if (!source) return { hanzi:"", pinyin:"", english:"", highlight:"", slot:card.word_hanzi, source:null };
+  return {
+    hanzi: source.hanzi,
+    pinyin: source.pinyin,
+    english: source.english,
+    highlight: source.word,
+    slot: source.word,
+    source
+  };
 }
 
 // ============================================================
@@ -833,7 +818,6 @@ async function speakText(text, lang = "zh-CN", rate = 0.9) {
 let activeCluster = "all";
 let deckQueue = [...CARDS];
 let deckPos = 0;
-let currentSwapSlot = null;
 const PROGRESS_KEY = "hsk1_progress_v1";
 const validStatuses = new Set(["new", "familiar", "mastered"]);
 let progress = loadProgress();
@@ -884,7 +868,6 @@ function buildClusterBar() {
       activeCluster = k;
       deckQueue = k === "all" ? [...CARDS] : CARDS.filter(c => c.cluster === k);
       deckPos = 0;
-      currentSwapSlot = null;
       buildClusterBar();
       renderCard();
     };
@@ -902,12 +885,8 @@ function getCurrentCard() {
 function renderCard(keepFlipped = false) {
   const card = getCurrentCard();
   const fcEl = document.getElementById("flashcard");
-  if (!keepFlipped) {
-    fcEl.classList.remove("flipped");
-    currentSwapSlot = card.defaultSlot;
-  }
-  const activeSlot = currentSwapSlot || card.defaultSlot;
-  const resolved = resolveCardSentence(card, activeSlot);
+  if (!keepFlipped) fcEl.classList.remove("flipped");
+  const resolved = resolveCardSentence(card);
 
   document.getElementById("statQueue").textContent = `${deckPos + 1} / ${deckQueue.length}`;
   renderProgressSummary();
@@ -939,28 +918,10 @@ function renderCard(keepFlipped = false) {
   document.getElementById("backHanzi").textContent = card.word_hanzi;
   document.getElementById("backPos").textContent = card.pos;
   document.getElementById("backEnglish").textContent = card.word_english;
-  document.getElementById("backFrame").textContent = "Frame: " + card.sentence_frame;
-  document.getElementById("backSentencePinyin").innerHTML = colorizePinyinHTML(resolved.pinyin);
-
-  document.getElementById("backSentenceHanzi").innerHTML = highlightedHanziHTML(resolved.hanzi, resolved.highlight);
+  document.getElementById("backSentencePinyin").textContent = resolved.pinyin;
+  document.getElementById("backSentenceHanzi").textContent = resolved.hanzi || "";
   document.getElementById("backSentenceEnglish").textContent = resolved.english;
-
-  // Swap pills
-  const pillsEl = document.getElementById("swapPills");
-  pillsEl.innerHTML = "";
-  const allOpts = Array.from(new Set([card.defaultSlot, ...card.interchangeable_options]));
-  allOpts.forEach(opt => {
-    const pBtn = document.createElement("button");
-    pBtn.className = "swap-pill" + (opt === activeSlot ? " active" : "");
-    pBtn.innerHTML = `<span class="hanzi-text">${escapeHtml(opt)}</span> (${escapeHtml(getWordPinyin(opt))})`;
-    pBtn.onclick = () => {
-      currentSwapSlot = opt;
-      renderCard(true);
-      const updated = resolveCardSentence(card, opt);
-      speakText(updated.hanzi, "zh-CN", 0.85);
-    };
-    pillsEl.appendChild(pBtn);
-  });
+  document.getElementById("btnPlaySentence").disabled = !resolved.source;
 }
 
 // Flashcard controls
@@ -970,8 +931,8 @@ document.getElementById("btnPlayWord").onclick = () => {
 };
 document.getElementById("btnPlaySentence").onclick = () => {
   const c = getCurrentCard();
-  const res = resolveCardSentence(c, currentSwapSlot || c.defaultSlot);
-  speakText(res.hanzi, "zh-CN", 0.85);
+  const res = resolveCardSentence(c);
+  if (res.hanzi) speakText(res.hanzi, "zh-CN", 0.85);
 };
 document.getElementById("btnFlip").onclick = () => {
   document.getElementById("flashcard").classList.add("flipped");
@@ -1091,7 +1052,7 @@ function renderCommuteChoices() {
 
 function renderCommuteCard() {
   const c = commuteList[commuteIdx] || CARDS[0];
-  const example = resolveCardSentence(c, c.defaultSlot);
+  const example = resolveCardSentence(c);
   commuteQuestion = {
     cardId: c.id,
     example,
@@ -1238,105 +1199,21 @@ Object.assign(SLOT_EN_MAP, {
   "桌子上":"on the table","椅子上":"on the chair","房间里":"in the room","家里":"at home","前边":"in front","后边":"behind"
 });
 
-const MATRIX_EXAMPLES = {
-  A: {
-    desc: "Subject + 在 + Place + Activity",
-    examples: [
-      { parts: [{label:"Subject",value:"我"},{fixed:"在"},{label:"Place",value:"家"},{label:"Activity",value:"学习汉语"}], hanzi:"我在家学习汉语。", pinyin:"Wǒ zài jiā xuéxí Hànyǔ.", english:"I study Chinese at home." },
-      { parts: [{label:"Subject",value:"爸爸"},{fixed:"在"},{label:"Place",value:"公司"},{label:"Activity",value:"工作"}], hanzi:"爸爸在公司工作。", pinyin:"Bàba zài gōngsī gōngzuò.", english:"Dad works at a company." },
-      { parts: [{label:"Subject",value:"妈妈"},{fixed:"在"},{label:"Place",value:"家"},{label:"Activity",value:"做饭"}], hanzi:"妈妈在家做饭。", pinyin:"Māma zài jiā zuòfàn.", english:"Mom cooks at home." },
-      { parts: [{label:"Subject",value:"学生"},{fixed:"在"},{label:"Place",value:"学校"},{label:"Activity",value:"上课"}], hanzi:"学生在学校上课。", pinyin:"Xuésheng zài xuéxiào shàngkè.", english:"The student attends class at school." },
-      { parts: [{label:"Subject",value:"哥哥"},{fixed:"在"},{label:"Place",value:"房间"},{label:"Activity",value:"看书"}], hanzi:"哥哥在房间看书。", pinyin:"Gēge zài fángjiān kàn shū.", english:"Older brother reads a book in the room." },
-      { parts: [{label:"Subject",value:"我们"},{fixed:"在"},{label:"Place",value:"饭店"},{label:"Activity",value:"吃饭"}], hanzi:"我们在饭店吃饭。", pinyin:"Wǒmen zài fàndiàn chīfàn.", english:"We eat at a restaurant." },
-      { parts: [{label:"Subject",value:"她"},{fixed:"在"},{label:"Place",value:"家"},{label:"Activity",value:"休息"}], hanzi:"她在家休息。", pinyin:"Tā zài jiā xiūxi.", english:"She rests at home." },
-      { parts: [{label:"Subject",value:"朋友"},{fixed:"在"},{label:"Place",value:"商店"},{label:"Activity",value:"买东西"}], hanzi:"朋友在商店买东西。", pinyin:"Péngyou zài shāngdiàn mǎi dōngxi.", english:"A friend buys things at the store." },
-      { parts: [{label:"Subject",value:"孩子"},{fixed:"在"},{label:"Place",value:"学校"},{label:"Activity",value:"学习汉语"}], hanzi:"孩子在学校学习汉语。", pinyin:"Háizi zài xuéxiào xuéxí Hànyǔ.", english:"The child studies Chinese at school." },
-      { parts: [{label:"Subject",value:"我"},{fixed:"在"},{label:"Place",value:"书店"},{label:"Activity",value:"买书"}], hanzi:"我在书店买书。", pinyin:"Wǒ zài shūdiàn mǎi shū.", english:"I buy books at the bookstore." },
-      { parts: [{label:"Subject",value:"他们"},{fixed:"在"},{label:"Place",value:"中国"},{label:"Activity",value:"工作"}], hanzi:"他们在中国工作。", pinyin:"Tāmen zài Zhōngguó gōngzuò.", english:"They work in China." },
-      { parts: [{label:"Subject",value:"妹妹"},{fixed:"在"},{label:"Place",value:"家"},{label:"Activity",value:"看电视"}], hanzi:"妹妹在家看电视。", pinyin:"Mèimei zài jiā kàn diànshì.", english:"Younger sister watches TV at home." }
-    ]
-  },
-  B: {
-    desc: "Subject + 想 + Activity",
-    examples: [
-      { parts: [{label:"Subject",value:"我"},{fixed:"想"},{label:"Activity",value:"喝水"}], hanzi:"我想喝水。", pinyin:"Wǒ xiǎng hē shuǐ.", english:"I want to drink water." },
-      { parts: [{label:"Subject",value:"妈妈"},{fixed:"想"},{label:"Activity",value:"买苹果"}], hanzi:"妈妈想买苹果。", pinyin:"Māma xiǎng mǎi píngguǒ.", english:"Mom wants to buy apples." },
-      { parts: [{label:"Subject",value:"孩子"},{fixed:"想"},{label:"Activity",value:"看电视"}], hanzi:"孩子想看电视。", pinyin:"Háizi xiǎng kàn diànshì.", english:"The child wants to watch television." },
-      { parts: [{label:"Subject",value:"我们"},{fixed:"想"},{label:"Activity",value:"吃米饭"}], hanzi:"我们想吃米饭。", pinyin:"Wǒmen xiǎng chī mǐfàn.", english:"We want to eat rice." },
-      { parts: [{label:"Subject",value:"她"},{fixed:"想"},{label:"Activity",value:"喝牛奶"}], hanzi:"她想喝牛奶。", pinyin:"Tā xiǎng hē niúnǎi.", english:"She wants to drink milk." },
-      { parts: [{label:"Subject",value:"哥哥"},{fixed:"想"},{label:"Activity",value:"看电影"}], hanzi:"哥哥想看电影。", pinyin:"Gēge xiǎng kàn diànyǐng.", english:"Older brother wants to watch a movie." },
-      { parts: [{label:"Subject",value:"学生"},{fixed:"想"},{label:"Activity",value:"学习汉语"}], hanzi:"学生想学习汉语。", pinyin:"Xuésheng xiǎng xuéxí Hànyǔ.", english:"The student wants to study Chinese." },
-      { parts: [{label:"Subject",value:"你"},{fixed:"想"},{label:"Activity",value:"买衣服"}], hanzi:"你想买衣服。", pinyin:"Nǐ xiǎng mǎi yīfu.", english:"You want to buy clothes." },
-      { parts: [{label:"Subject",value:"老师"},{fixed:"想"},{label:"Activity",value:"读书"}], hanzi:"老师想读书。", pinyin:"Lǎoshī xiǎng dúshū.", english:"The teacher wants to read." },
-      { parts: [{label:"Subject",value:"爸爸"},{fixed:"想"},{label:"Activity",value:"坐出租车"}], hanzi:"爸爸想坐出租车。", pinyin:"Bàba xiǎng zuò chūzūchē.", english:"Dad wants to take a taxi." },
-      { parts: [{label:"Subject",value:"弟弟"},{fixed:"想"},{label:"Activity",value:"吃包子"}], hanzi:"弟弟想吃包子。", pinyin:"Dìdi xiǎng chī bāozi.", english:"Younger brother wants to eat a steamed bun." },
-      { parts: [{label:"Subject",value:"我"},{fixed:"想"},{label:"Activity",value:"喝茶"}], hanzi:"我想喝茶。", pinyin:"Wǒ xiǎng hē chá.", english:"I want to drink tea." }
-    ]
-  },
-  C: {
-    desc: "Object + 在 + Position",
-    examples: [
-      { parts: [{label:"Object",value:"书"},{fixed:"在"},{label:"Position",value:"桌子上"}], hanzi:"书在桌子上。", pinyin:"Shū zài zhuōzi shàng.", english:"The book is on the table." },
-      { parts: [{label:"Object",value:"猫"},{fixed:"在"},{label:"Position",value:"椅子上"}], hanzi:"猫在椅子上。", pinyin:"Māo zài yǐzi shàng.", english:"The cat is on the chair." },
-      { parts: [{label:"Object",value:"狗"},{fixed:"在"},{label:"Position",value:"房间里"}], hanzi:"狗在房间里。", pinyin:"Gǒu zài fángjiān lǐ.", english:"The dog is in the room." },
-      { parts: [{label:"Object",value:"苹果"},{fixed:"在"},{label:"Position",value:"桌子上"}], hanzi:"苹果在桌子上。", pinyin:"Píngguǒ zài zhuōzi shàng.", english:"The apple is on the table." },
-      { parts: [{label:"Object",value:"杯子"},{fixed:"在"},{label:"Position",value:"桌子上"}], hanzi:"杯子在桌子上。", pinyin:"Bēizi zài zhuōzi shàng.", english:"The cup is on the table." },
-      { parts: [{label:"Object",value:"电脑"},{fixed:"在"},{label:"Position",value:"房间里"}], hanzi:"电脑在房间里。", pinyin:"Diànnǎo zài fángjiān lǐ.", english:"The computer is in the room." },
-      { parts: [{label:"Object",value:"学生"},{fixed:"在"},{label:"Position",value:"学校"}], hanzi:"学生在学校。", pinyin:"Xuésheng zài xuéxiào.", english:"The student is at school." },
-      { parts: [{label:"Object",value:"妈妈"},{fixed:"在"},{label:"Position",value:"家里"}], hanzi:"妈妈在家里。", pinyin:"Māma zài jiālǐ.", english:"Mom is at home." },
-      { parts: [{label:"Object",value:"电视"},{fixed:"在"},{label:"Position",value:"房间里"}], hanzi:"电视在房间里。", pinyin:"Diànshì zài fángjiān lǐ.", english:"The television is in the room." },
-      { parts: [{label:"Object",value:"衣服"},{fixed:"在"},{label:"Position",value:"房间里"}], hanzi:"衣服在房间里。", pinyin:"Yīfu zài fángjiān lǐ.", english:"The clothes are in the room." },
-      { parts: [{label:"Object",value:"水"},{fixed:"在"},{label:"Position",value:"杯子里"}], hanzi:"水在杯子里。", pinyin:"Shuǐ zài bēizi lǐ.", english:"The water is in the cup." },
-      { parts: [{label:"Object",value:"手机"},{fixed:"在"},{label:"Position",value:"桌子上"}], hanzi:"手机在桌子上。", pinyin:"Shǒujī zài zhuōzi shàng.", english:"The phone is on the table." }
-    ]
-  }
-};
-let activeMatrixFrame = "A";
 let activeMatrixExampleIndex = -1;
 let matrixSpeechSpeed = 0.8;
 
 function renderMatrix() {
-  const frame = MATRIX_EXAMPLES[activeMatrixFrame];
-  if (activeMatrixExampleIndex < 0 || activeMatrixExampleIndex >= frame.examples.length) {
-    activeMatrixExampleIndex = Math.floor(Math.random() * frame.examples.length);
-  }
-  const example = frame.examples[activeMatrixExampleIndex];
-  document.getElementById("matrixFormulaDesc").textContent = frame.desc;
+  const available = CARDS.filter(card => OFFICIAL_WORDLIST_EXAMPLES[card.word_hanzi]);
+  if (activeMatrixExampleIndex < 0 || activeMatrixExampleIndex >= available.length) activeMatrixExampleIndex = 0;
+  const card = available[activeMatrixExampleIndex];
+  const example = OFFICIAL_WORDLIST_EXAMPLES[card.word_hanzi];
   const slotsEl = document.getElementById("matrixSlots");
-  slotsEl.innerHTML = "";
-
-  example.parts.forEach(part => {
-    if (part.fixed) {
-      const sp = document.createElement("span");
-      sp.className = "fixed-token";
-      sp.textContent = part.fixed;
-      slotsEl.appendChild(sp);
-    } else {
-      const chip = document.createElement("div");
-      chip.className = "slot-chip";
-      const label = document.createElement("small");
-      label.textContent = part.label;
-      const value = document.createElement("span");
-      value.textContent = part.value;
-      chip.append(label, value);
-      slotsEl.appendChild(chip);
-    }
-  });
-
-  document.getElementById("matrixPinyin").innerHTML = colorizePinyinHTML(example.pinyin);
+  slotsEl.textContent = `${card.word_hanzi} · ${card.word_pinyin} · ${card.word_english}`;
+  document.getElementById("matrixPinyin").textContent = example.pinyin;
   document.getElementById("matrixHanzi").textContent = example.hanzi;
   document.getElementById("matrixEnglish").textContent = example.english;
 }
 
-document.querySelectorAll(".frame-tabs .pill").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll(".frame-tabs .pill").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    activeMatrixFrame = btn.dataset.frame;
-    activeMatrixExampleIndex = -1;
-    renderMatrix();
-  };
-});
 document.getElementById("btnMatrixSpeak").onclick = () => {
   speakText(document.getElementById("matrixHanzi").textContent, "zh-CN", matrixSpeechSpeed);
 };
@@ -1351,104 +1228,15 @@ document.getElementById("btnMatrixSpeed08").onclick = () => {
   document.getElementById("btnMatrixSpeed05").classList.remove("active");
 };
 document.getElementById("btnMatrixRandom").onclick = () => {
-  const examples = MATRIX_EXAMPLES[activeMatrixFrame].examples;
-  if (examples.length > 1) {
-    const offset = 1 + Math.floor(Math.random() * (examples.length - 1));
-    activeMatrixExampleIndex = (activeMatrixExampleIndex + offset + examples.length) % examples.length;
-  }
+  const count = CARDS.filter(card => OFFICIAL_WORDLIST_EXAMPLES[card.word_hanzi]).length;
+  activeMatrixExampleIndex = (activeMatrixExampleIndex + 1) % count;
   renderMatrix();
 };
 
 // ============================================================
 // 8. EXAM PRACTICE QUESTION BANKS (built around RAW_CARDS + photo files)
 // ============================================================
-const EXAM_SCENES = [
-  { file:"scene-01-family-meal.webp", card:"吃", hanzi:"妈妈和孩子在家吃饭。", pinyin:"Māma hé háizi zài jiā chīfàn.", english:"A mother and child eat at home.", dialogue:["你吃饭了吗？","吃了。你呢？"], cluster:"1" },
-  { file:"scene-02-classroom-study.webp", card:"学习", hanzi:"学生在学校学习汉语。", pinyin:"Xuésheng zài xuéxiào xuéxí Hànyǔ.", english:"Students study Chinese at school.", dialogue:["你在哪儿学习汉语？","我在学校学习。"], cluster:"1" },
-  { file:"scene-03-doctor-hospital.webp", card:"医生", hanzi:"医生在医院看病。", pinyin:"Yīshēng zài yīyuàn kànbìng.", english:"A doctor sees a patient in a hospital.", dialogue:["医生在哪儿？","在医院。"], cluster:"2" },
-  { file:"scene-04-bookstore-buying-book.webp", card:"书", hanzi:"她在书店买书。", pinyin:"Tā zài shūdiàn mǎi shū.", english:"She buys a book at a bookstore.", dialogue:["她去哪儿了？","她去书店买书了。"], cluster:"2" },
-  { file:"scene-05-market-buying-fruit.webp", card:"水果", hanzi:"他在商店买水果。", pinyin:"Tā zài shāngdiàn mǎi shuǐguǒ.", english:"He buys fruit at a shop.", dialogue:["你想买什么？","我想买一些水果。"], cluster:"1" },
-  { file:"scene-06-friends-drinking-tea.webp", card:"喝茶", hanzi:"两个朋友在家喝茶。", pinyin:"Liǎng ge péngyou zài jiā hē chá.", english:"Two friends drink tea at home.", dialogue:["你喝茶吗？","喝，谢谢。"], cluster:"1" },
-  { file:"scene-07-clock-checking-time.webp", card:"几点", hanzi:"现在是十点十分。", pinyin:"Xiànzài shì shí diǎn shí fēn.", english:"It is ten ten now.", dialogue:["现在几点？","十点十分。"], cluster:"3" },
-  { file:"scene-08-taking-a-taxi.webp", card:"出租车", hanzi:"他们坐出租车回家。", pinyin:"Tāmen zuò chūzūchē huí jiā.", english:"They take a taxi home.", dialogue:["我们怎么回家？","坐出租车吧。"], cluster:"2" },
-  { file:"scene-09-family-watching-tv.webp", card:"电视", hanzi:"一家人在家看电视。", pinyin:"Yì jiā rén zài jiā kàn diànshì.", english:"A family watches television at home.", dialogue:["你在做什么？","我在家看电视。"], cluster:"1" },
-  { file:"scene-10-restaurant-eating-noodles.webp", card:"饭店", hanzi:"朋友在饭店吃面条。", pinyin:"Péngyou zài fàndiàn chī miàntiáo.", english:"Friends eat noodles at a restaurant.", dialogue:["你们在哪儿吃饭？","我们在饭店吃。"], cluster:"2" },
-  { file:"scene-11-giving-a-gift.webp", card:"朋友", hanzi:"她送给朋友一件衣服。", pinyin:"Tā sòng gěi péngyou yí jiàn yīfu.", english:"She gives a friend a piece of clothing.", dialogue:["这件衣服是谁的？","是朋友送给我的。"], cluster:"4" },
-  { file:"scene-12-phone-call-at-home.webp", card:"打电话", hanzi:"爸爸在家给朋友打电话。", pinyin:"Bàba zài jiā gěi péngyou dǎ diànhuà.", english:"Dad calls a friend from home.", dialogue:["喂，你在哪儿？","我在家里。"], cluster:"1" },
-  { file:"scene-13-child-reading-book.webp", card:"看", hanzi:"孩子在房间看书。", pinyin:"Háizi zài fángjiān kàn shū.", english:"A child reads in a room.", dialogue:["孩子在做什么？","他在看书。"], cluster:"1" },
-  { file:"scene-14-shopping-for-clothes.webp", card:"衣服", hanzi:"她和朋友在商店买衣服。", pinyin:"Tā hé péngyou zài shāngdiàn mǎi yīfu.", english:"She and a friend shop for clothes.", dialogue:["你买衣服了吗？","买了两件。"], cluster:"2" },
-  { file:"scene-15-office-working.webp", card:"工作", hanzi:"爸爸在公司工作。", pinyin:"Bàba zài gōngsī gōngzuò.", english:"Dad works at a company.", dialogue:["你爸爸在哪儿工作？","他在公司工作。"], cluster:"1" },
-  { file:"scene-16-rainy-day-going-home.webp", card:"下雨", hanzi:"外面下雨了，他们坐车回家。", pinyin:"Wàimiàn xiàyǔ le, tāmen zuò chē huí jiā.", english:"It is raining outside, so they ride home.", dialogue:["外面天气怎么样？","下雨了。"], cluster:"3" },
-  { file:"scene-17-birthday-cake.webp", card:"生日", hanzi:"今天是孩子的生日，大家很高兴。", pinyin:"Jīntiān shì háizi de shēngrì, dàjiā hěn gāoxìng.", english:"Today is the child's birthday, and everyone is happy.", dialogue:["今天是谁的生日？","是孩子的生日。"], cluster:"4" },
-  { file:"scene-18-family-at-train-station.webp", card:"火车", hanzi:"他们在火车站等朋友。", pinyin:"Tāmen zài huǒchēzhàn děng péngyou.", english:"They wait for a friend at the train station.", dialogue:["你们在哪儿等？","我们在火车站。"], cluster:"2" },
-  { file:"scene-19-position-book-on-table.webp", card:"桌子", hanzi:"书在桌子上，杯子在书旁边。", pinyin:"Shū zài zhuōzi shàng, bēizi zài shū pángbiān.", english:"A book is on the table, with a cup beside it.", dialogue:["书在哪儿？","在桌子上。"], cluster:"2" },
-  { file:"scene-20-measuring-height.webp", card:"问", hanzi:"老师在教室里问学生多高。", pinyin:"Lǎoshī zài jiàoshì lǐ wèn xuésheng duō gāo.", english:"A teacher asks a student how tall they are in a classroom.", dialogue:["那个学生多高？","一米六。"], cluster:"6" },
-  { file:"scene-21-picking-up-child.webp", card:"孩子", hanzi:"爸爸下班以后去学校接孩子。", pinyin:"Bàba xiàbān yǐhòu qù xuéxiào jiē háizi.", english:"Dad picks up his child from school after work.", dialogue:["孩子在哪儿？","在学校。"], cluster:"4" },
-  { file:"scene-22-family-eating-watermelon.webp", card:"西瓜", hanzi:"天气很热，一家人在家吃西瓜。", pinyin:"Tiānqì hěn rè, yì jiā rén zài jiā chī xīguā.", english:"It is hot, and a family eats watermelon at home.", dialogue:["今天天气怎么样？","很热。"], cluster:"3" },
-  { file:"scene-23-friend-visiting-home.webp", card:"来", hanzi:"朋友下午来我家喝茶。", pinyin:"Péngyou xiàwǔ lái wǒ jiā hē chá.", english:"A friend comes to my home for tea in the afternoon.", dialogue:["朋友什么时候来？","下午来。"], cluster:"3" },
-  { file:"scene-24-taking-photo-together.webp", card:"照片", hanzi:"两个朋友在公园照相。", pinyin:"Liǎng ge péngyou zài gōngyuán zhàoxiàng.", english:"Two friends take a photo together in a park.", dialogue:["他们在做什么？","他们在照相。"], cluster:"4" }
-];
-
-const ANCHOR_ITEMS = [
-  { statement:"她下午去商店买水果。", pinyin:"Tā xiàwǔ qù shāngdiàn mǎi shuǐguǒ.", ask:"她下午去哪儿？", askPinyin:"Tā xiàwǔ qù nǎr?", choices:["商店","医院","学校"], choicePinyin:["shāngdiàn","yīyuàn","xuéxiào"], answer:0, card:"商店" },
-  { statement:"王老师有两个儿子。", pinyin:"Wáng lǎoshī yǒu liǎng ge érzi.", ask:"王老师有几个儿子？", askPinyin:"Wáng lǎoshī yǒu jǐ ge érzi?", choices:["一个","两个","三个"], choicePinyin:["yí ge","liǎng ge","sān ge"], answer:1, card:"儿子" },
-  { statement:"今天是星期五。", pinyin:"Jīntiān shì xīngqīwǔ.", ask:"今天星期几？", askPinyin:"Jīntiān xīngqī jǐ?", choices:["星期三","星期五","星期日"], choicePinyin:["xīngqīsān","xīngqīwǔ","xīngqīrì"], answer:1, card:"星期" },
-  { statement:"李先生今年三十岁。", pinyin:"Lǐ xiānsheng jīnnián sānshí suì.", ask:"李先生今年多大？", askPinyin:"Lǐ xiānsheng jīnnián duō dà?", choices:["二十岁","三十岁","四十岁"], choicePinyin:["èrshí suì","sānshí suì","sìshí suì"], answer:1, card:"岁" },
-  { statement:"妈妈在医院工作。", pinyin:"Māma zài yīyuàn gōngzuò.", ask:"谁在医院工作？", askPinyin:"Shéi zài yīyuàn gōngzuò?", choices:["妈妈","爸爸","老师"], choicePinyin:["māma","bàba","lǎoshī"], answer:0, card:"医院" },
-  { statement:"他们坐出租车回家。", pinyin:"Tāmen zuò chūzūchē huí jiā.", ask:"他们怎么回家？", askPinyin:"Tāmen zěnme huí jiā?", choices:["坐出租车","坐飞机","坐火车"], choicePinyin:["zuò chūzūchē","zuò fēijī","zuò huǒchē"], answer:0, card:"出租车" },
-  { statement:"桌子上有三个苹果。", pinyin:"Zhuōzi shàng yǒu sān ge píngguǒ.", ask:"桌子上有多少个苹果？", askPinyin:"Zhuōzi shàng yǒu duōshao ge píngguǒ?", choices:["两个","三个","五个"], choicePinyin:["liǎng ge","sān ge","wǔ ge"], answer:1, card:"苹果" },
-  { statement:"爸爸早上七点去上班。", pinyin:"Bàba zǎoshang qī diǎn qù shàngbān.", ask:"爸爸几点去上班？", askPinyin:"Bàba jǐ diǎn qù shàngbān?", choices:["六点","七点","八点"], choicePinyin:["liù diǎn","qī diǎn","bā diǎn"], answer:1, card:"点" },
-  { statement:"小王今天不在家，他在公司。", pinyin:"Xiǎo Wáng jīntiān bú zài jiā, tā zài gōngsī.", ask:"小王今天在哪儿？", askPinyin:"Xiǎo Wáng jīntiān zài nǎr?", choices:["家","公司","学校"], choicePinyin:["jiā","gōngsī","xuéxiào"], answer:1, card:"公司" },
-  { statement:"妹妹喜欢喝牛奶。", pinyin:"Mèimei xǐhuan hē niúnǎi.", ask:"妹妹喜欢喝什么？", askPinyin:"Mèimei xǐhuan hē shénme?", choices:["茶","水","牛奶"], choicePinyin:["chá","shuǐ","niúnǎi"], answer:2, card:"牛奶" },
-  { statement:"这件衣服一百块钱。", pinyin:"Zhè jiàn yīfu yì bǎi kuài qián.", ask:"这件衣服多少钱？", askPinyin:"Zhè jiàn yīfu duōshao qián?", choices:["五十块","一百块","两百块"], choicePinyin:["wǔshí kuài","yì bǎi kuài","liǎng bǎi kuài"], answer:1, card:"衣服" },
-  { statement:"孩子在房间里睡觉。", pinyin:"Háizi zài fángjiān lǐ shuìjiào.", ask:"孩子在做什么？", askPinyin:"Háizi zài zuò shénme?", choices:["看书","睡觉","吃饭"], choicePinyin:["kàn shū","shuìjiào","chīfàn"], answer:1, card:"睡觉" }
-];
-
-const QA_ITEMS = [
-  { q:"医生在哪儿？", p:"Yīshēng zài nǎr?", a:"在医院。", ap:"Zài yīyuàn.", card:"医生" },
-  { q:"你是哪国人？", p:"Nǐ shì nǎ guó rén?", a:"我是中国人。", ap:"Wǒ shì Zhōngguó rén.", card:"中国" },
-  { q:"现在几点？", p:"Xiànzài jǐ diǎn?", a:"现在九点。", ap:"Xiànzài jiǔ diǎn.", card:"几点" },
-  { q:"你想吃什么？", p:"Nǐ xiǎng chī shénme?", a:"我想吃米饭。", ap:"Wǒ xiǎng chī mǐfàn.", card:"米饭" },
-  { q:"你去哪儿？", p:"Nǐ qù nǎr?", a:"我去学校。", ap:"Wǒ qù xuéxiào.", card:"学校" },
-  { q:"你认识那个先生吗？", p:"Nǐ rènshi nà ge xiānsheng ma?", a:"认识，他是我朋友。", ap:"Rènshi, tā shì wǒ péngyou.", card:"认识" },
-  { q:"你家有几口人？", p:"Nǐ jiā yǒu jǐ kǒu rén?", a:"我家有四口人。", ap:"Wǒ jiā yǒu sì kǒu rén.", card:"家" },
-  { q:"这个苹果多少钱？", p:"Zhè ge píngguǒ duōshao qián?", a:"五块钱一个。", ap:"Wǔ kuài qián yí ge.", card:"苹果" },
-  { q:"你怎么去公司？", p:"Nǐ zěnme qù gōngsī?", a:"我坐车去。", ap:"Wǒ zuò chē qù.", card:"公司" },
-  { q:"今天星期几？", p:"Jīntiān xīngqī jǐ?", a:"今天星期二。", ap:"Jīntiān xīngqī'èr.", card:"星期" },
-  { q:"你妈妈做什么工作？", p:"Nǐ māma zuò shénme gōngzuò?", a:"她是老师。", ap:"Tā shì lǎoshī.", card:"妈妈" },
-  { q:"你的杯子在哪儿？", p:"Nǐ de bēizi zài nǎr?", a:"在桌子上。", ap:"Zài zhuōzi shàng.", card:"杯子" },
-  { q:"你会说汉语吗？", p:"Nǐ huì shuō Hànyǔ ma?", a:"会说一点儿。", ap:"Huì shuō yìdiǎnr.", card:"汉语" },
-  { q:"你什么时候回家？", p:"Nǐ shénme shíhou huí jiā?", a:"下午五点回家。", ap:"Xiàwǔ wǔ diǎn huí jiā.", card:"回" },
-  { q:"外面天气怎么样？", p:"Wàimiàn tiānqì zěnmeyàng?", a:"今天很热。", ap:"Jīntiān hěn rè.", card:"天气" },
-  { q:"你看见我的手机了吗？", p:"Nǐ kànjiàn wǒ de shǒujī le ma?", a:"在椅子上。", ap:"Zài yǐzi shàng.", card:"手机" },
-  { q:"那个孩子多大？", p:"Nà ge háizi duō dà?", a:"他七岁。", ap:"Tā qī suì.", card:"孩子" },
-  { q:"你想喝什么？", p:"Nǐ xiǎng hē shénme?", a:"请给我一杯水。", ap:"Qǐng gěi wǒ yì bēi shuǐ.", card:"喝" },
-  { q:"这是谁的书？", p:"Zhè shì shéi de shū?", a:"是老师的。", ap:"Shì lǎoshī de.", card:"书" },
-  { q:"你昨天去哪儿了？", p:"Nǐ zuótiān qù nǎr le?", a:"我去商店了。", ap:"Wǒ qù shāngdiàn le.", card:"昨天" }
-];
-
-const CLOZE_ITEMS = [
-  { pre:"昨天是八", post:"十九日。", pp:"Zuótiān shì bā", sp:"shíjiǔ rì.", answer:"月", bank:["月","年","天","点","岁","个"], card:"月" },
-  { pre:"我们怎么回家？", post:"出租车吗？", pp:"Wǒmen zěnme huí jiā?", sp:"chūzūchē ma?", answer:"坐", bank:["坐","看","听","写","吃","买"], card:"坐" },
-  { pre:"我每天早上七", post:"起床。", pp:"Wǒ měitiān zǎoshang qī", sp:"qǐchuáng.", answer:"点", bank:["点","岁","月","本","个","年"], card:"点" },
-  { pre:"爸爸在医院", post:"。", pp:"Bàba zài yīyuàn", sp:".", answer:"工作", bank:["工作","桌子","苹果","天气","电影","名字"], card:"工作" },
-  { pre:"桌子", post:"有一个杯子。", pp:"Zhuōzi", sp:"yǒu yí ge bēizi.", answer:"上", bank:["上","下","里","人","月","吗"], card:"上" },
-  { pre:"我想", post:"一杯茶。", pp:"Wǒ xiǎng", sp:"yì bēi chá.", answer:"喝", bank:["喝","看","听","写","坐","来"], card:"喝" },
-  { pre:"她是我的好", post:"。", pp:"Tā shì wǒ de hǎo", sp:".", answer:"朋友", bank:["朋友","医生","苹果","天气","医院","星期"], card:"朋友" },
-  { pre:"今天星期", post:"，我们去看电影。", pp:"Jīntiān xīngqī", sp:", wǒmen qù kàn diànyǐng.", answer:"日", bank:["日","月","年","点","岁","本"], card:"星期" },
-  { pre:"你叫什么", post:"？", pp:"Nǐ jiào shénme", sp:"?", answer:"名字", bank:["名字","时间","水果","汉语","医院","朋友"], card:"名字" },
-  { pre:"妈妈不在家，她去", post:"了。", pp:"Māma bú zài jiā, tā qù", sp:"le.", answer:"商店", bank:["商店","桌子","弟弟","苹果","下雨","星期"], card:"商店" },
-  { pre:"孩子在房间里", post:"。", pp:"Háizi zài fángjiān lǐ", sp:".", answer:"睡觉", bank:["睡觉","工作","老师","水果","火车","名字"], card:"睡觉" },
-  { pre:"请问，医院在", post:"？", pp:"Qǐngwèn, yīyuàn zài", sp:"?", answer:"哪儿", bank:["哪儿","多少","什么","星期","名字","天气"], card:"哪儿" },
-  { pre:"这本书", post:"钱？", pp:"Zhè běn shū", sp:"qián?", answer:"多少", bank:["多少","怎么样","什么时候","哪国人","几点","几岁"], card:"多少" },
-  { pre:"我每天", post:"汉语。", pp:"Wǒ měitiān", sp:"Hànyǔ.", answer:"学习", bank:["学习","睡觉","下雨","做饭","看病","回家"], card:"学习" },
-  { pre:"外面", post:"了，请带伞。", pp:"Wàimiàn", sp:"le, qǐng dài sǎn.", answer:"下雨", bank:["下雨","下课","上班","看书","吃饭","买书"], card:"下雨" },
-  { pre:"小王今年二十", post:"。", pp:"Xiǎo Wáng jīnnián èrshí", sp:".", answer:"岁", bank:["岁","月","日","点","个","块"], card:"岁" },
-  { pre:"我家有四", post:"人。", pp:"Wǒ jiā yǒu sì", sp:"rén.", answer:"口", bank:["口","本","件","点","年","月"], card:"口" },
-  { pre:"请问，你是", post:"人？", pp:"Qǐngwèn, nǐ shì", sp:"rén?", answer:"哪国", bank:["哪国","哪个","什么","多少","谁的","哪儿"], card:"哪国" },
-  { pre:"你看见我的", post:"了吗？", pp:"Nǐ kànjiàn wǒ de", sp:"le ma?", answer:"手机", bank:["手机","米饭","天气","医生","学校","星期"], card:"手机" },
-  { pre:"对不", post:"，我今天不去学校。", pp:"Duì bu", sp:", wǒ jīntiān bú qù xuéxiào.", answer:"起", bank:["起","客气","认识","知道","漂亮","高兴"], card:"对不起" }
-];
+// Exam questions are loaded from the transcribed past papers.
 
 const CARD_PHOTO_EXTENSIONS = ["jpg","jpeg","png","webp"];
 function cardPhotoCandidates(cardOrId) {
@@ -1476,62 +1264,37 @@ function loadPhotoWithFallback(img, candidates, onLoad, onMissing) {
   img.src = candidates[0];
 }
 function photoPathForCard(card) { return cardPhotoCandidates(card)[0]; }
-function photoPathForScene(scene) { return `assets/photos/scenarios/${scene.file}`; }
-function examShuffle(list) { return [...list].sort(() => Math.random() - 0.5); }
-function examCardFor(word) { const fallback={"喝茶":"喝","几点":"点","生日":"孩子","高":"大","西瓜":"水果","照片":"看"}; return CARD_BY_HANZI[word] || CARD_BY_HANZI[fallback[word]] || CARDS[0]; }
-function examSceneImage(scene) { return { src:photoPathForScene(scene), label:scene.english, key:scene.file }; }
-function makePhotoQuestion(kind, card, wrongCount = 2) {
-  const wrongCards = examShuffle(CARDS.filter(item => item.id !== card.id)).slice(0, wrongCount);
-  return [{ src:photoPathForCard(card), label:card.scene || card.word_hanzi, key:String(card.id), cardId:card.id }, ...wrongCards.map(item => ({ src:photoPathForCard(item), label:item.scene || item.word_hanzi, key:String(item.id), cardId:item.id }))];
-}
-function makeScenePhotoChoices(scene, count = 6) {
-  const others = examShuffle(EXAM_SCENES.filter(item => item !== scene)).slice(0, count - 1);
-  return examShuffle([scene, ...others]).map(item => examSceneImage(item));
-}
-function makeTextChoices(correct, distractors, pinyin = []) {
-  return examShuffle([correct, ...examShuffle(distractors).slice(0, 5)]).map(text => ({ text, pinyin:pinyin[text] || "" }));
-}
-function makePracticeQuestion(family, part) {
-  if (family === "listening" && part === 1) {
-    const card = examShuffle(CARDS)[0], truth = Math.random() < 0.5;
-    const shown = truth ? card : examShuffle(CARDS.filter(c => c.id !== card.id))[0];
-    return { kind:"tf-photo", audio:[card.word_hanzi], image:{src:photoPathForCard(shown),label:shown.scene || shown.word_hanzi}, answer:String(truth), cardId:card.id };
-  }
-  if (family === "listening" && part === 2) {
-    const scene = examShuffle(EXAM_SCENES)[0];
-    return { kind:"photo-choice", audio:[scene.hanzi], images:makeScenePhotoChoices(scene,3), answer:scene.file, cardId:examCardFor(scene.card).id };
-  }
-  if (family === "listening" && part === 3) {
-    const scene = examShuffle(EXAM_SCENES)[0];
-    return { kind:"photo-choice", audio:scene.dialogue, images:makeScenePhotoChoices(scene,6), answer:scene.file, cardId:examCardFor(scene.card).id };
-  }
-  if (family === "listening" && part === 4) {
-    const item = examShuffle(ANCHOR_ITEMS)[0];
-    return { kind:"text-choice", audio:[item.statement, `问：${item.ask}`], prompt:item.ask, pinyin:item.askPinyin, choices:item.choices.map((text,i)=>({text,pinyin:item.choicePinyin[i]})), answer:item.choices[item.answer], cardId:examCardFor(item.card).id };
-  }
-  if (family === "reading" && part === 1) {
-    const card = examShuffle(CARDS)[0], truth = Math.random() < 0.5;
-    const other = examShuffle(CARDS.filter(c => c.id !== card.id))[0];
-    return { kind:"reading-check", prompt:truth ? card.word_hanzi : other.word_hanzi, pinyin:truth ? card.word_pinyin : other.word_pinyin, image:{src:photoPathForCard(card),label:card.scene || card.word_hanzi}, answer:String(truth), cardId:card.id };
-  }
-  if (family === "reading" && part === 2) {
-    const scene = examShuffle(EXAM_SCENES)[0];
-    return { kind:"photo-choice", prompt:scene.hanzi, pinyin:scene.pinyin, images:makeScenePhotoChoices(scene,6), answer:scene.file, cardId:examCardFor(scene.card).id };
-  }
-  if (family === "reading" && part === 3) {
-    const item = examShuffle(QA_ITEMS)[0];
-    const correct = {text:item.a,pinyin:item.ap};
-    const decoys = examShuffle(QA_ITEMS.filter(other=>other!==item)).slice(0,5).map(other=>({text:other.a,pinyin:other.ap}));
-    return { kind:"text-choice", prompt:item.q, pinyin:item.p, choices:examShuffle([correct,...decoys]), answer:item.a, cardId:examCardFor(item.card).id };
-  }
-  const item = examShuffle(CLOZE_ITEMS)[0];
-  return { kind:"cloze", prompt:`${item.pre}（　）${item.post}`, pinyin:`${item.pp} (　) ${item.sp}`, choices:examShuffle(item.bank).map(text=>({text,pinyin:getWordPinyin(text)})), answer:item.answer, cardId:examCardFor(item.card).id };
+const PAST_LISTENING_ANSWER_KEY = ["狗","7 年","桌子上","明天","20 岁","18 块","饭店","打电话","星期日","坐飞机","我的","星期五","50","杯子","很漂亮"];
+PAST_PAPER_BANK.listening.forEach((item,index) => { item.answer=PAST_LISTENING_ANSWER_KEY[index]; });
+function makePracticeQuestion(family, part, index = 0) {
+  let pool;
+  if (family === "listening" && Number(part) < 4) pool = PAST_PAPER_BANK.listeningTranscript.filter(item=>item.part===Number(part));
+  else if (family === "listening" && Number(part) === 4) pool = PAST_PAPER_BANK.listening;
+  else if (family === "reading" && Number(part) === 3) pool = PAST_PAPER_BANK.readingQA;
+  else if (family === "reading" && Number(part) === 4) pool = PAST_PAPER_BANK.cloze;
+  else throw new Error("No transcribed past-paper items are available for this part.");
+  const item = pool[index % pool.length];
+  return {
+    ...item,
+    choices:item.choices.map(text=>({text})),
+    cardId:CARD_BY_HANZI[item.exampleWord]?.id || null
+  };
 }
 
 function renderExamQuestion(target, question, onAnswer, selected = null) {
   target.innerHTML = "";
   if (question.pinyin) { const p=document.createElement("div");p.className="exam-pinyin";p.textContent=question.pinyin;target.appendChild(p); }
   const prompt = document.createElement("div"); prompt.className="exam-prompt"; prompt.textContent=question.prompt || ""; target.appendChild(prompt);
+  if (question.kind === "transcript") {
+    const transcript = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Reveal the transcribed audio";
+    const text = document.createElement("p");
+    text.className = "hanzi-text";
+    text.textContent = (question.audio || []).join("\n");
+    transcript.append(summary,text);
+    target.appendChild(transcript);
+  }
   const addPhoto = (parent, photo, label, button = false, key = null) => {
     const el = document.createElement(button ? "button" : "div");
     if (button) { el.type="button";el.className="exam-photo-choice";el.setAttribute("aria-label",label); if (key!==null) el.dataset.key=key; }
@@ -1565,16 +1328,17 @@ async function playExamAudio(question) {
   }
 }
 
-const practice = { listening:{part:1,index:0,items:[]}, reading:{part:1,index:0,items:[]} };
+const practice = { listening:{part:4,index:0,items:[]}, reading:{part:3,index:0,items:[]} };
 function practiceSet(family,part,reset=false) {
   const state=practice[family];state.part=Number(part);state.index=0;state.items=[];
   drawPracticeQuestion(family);
 }
 function drawPracticeQuestion(family) {
   const state=practice[family];
-  if(!state.items[state.index])state.items[state.index]=makePracticeQuestion(family,state.part);
+  const itemKey=`${state.part}:${state.index}`;
+  if(!state.items[state.index])state.items[state.index]=makePracticeQuestion(family,state.part,state.index);
   const q=state.items[state.index],target=document.getElementById(family==="listening"?"listeningQuestion":"readingQuestion");
-  document.getElementById(family==="listening"?"listeningCounter":"readingCounter").textContent=`Part ${state.part} · Practice question ${state.index+1}`;
+  document.getElementById(family==="listening"?"listeningCounter":"readingCounter").textContent="";
   renderExamQuestion(target,q,answer=>renderExamQuestion(target,q,()=>{},answer));
 }
 document.getElementById("listeningPartSelect").onchange=e=>practiceSet("listening",e.target.value);
@@ -1582,30 +1346,31 @@ document.getElementById("readingPartSelect").onchange=e=>practiceSet("reading",e
 document.getElementById("btnListeningPlay").onclick=()=>playExamAudio(practice.listening.items[practice.listening.index]);
 document.getElementById("btnListeningNext").onclick=()=>{practice.listening.index++;drawPracticeQuestion("listening");};
 document.getElementById("btnReadingNext").onclick=()=>{practice.reading.index++;drawPracticeQuestion("reading");};
-practiceSet("listening",1);practiceSet("reading",1);
+practiceSet("listening",4);practiceSet("reading",3);
 
 // ============================================================
-// 9. FULL 40-QUESTION TIMED MOCK EXAM
+// 9. SOURCE-ONLY PAST-PAPER REVIEW SET
 // ============================================================
+const PAST_REVIEW_LISTENING_COUNT = PAST_PAPER_BANK.listening.length;
+const PAST_REVIEW_TOTAL = PAST_REVIEW_LISTENING_COUNT + PAST_PAPER_BANK.readingQA.length + PAST_PAPER_BANK.cloze.length;
 let mock = { active:false, stage:"idle", questions:[], index:0, answers:[], seconds:2400, timer:null, transferSeconds:180 };
 let transferTimer = null;
 function makeMockSet(family) {
-  const questions=[];
-  for(let part=1;part<=4;part++) {
-    const pool=[];
-    for(let n=0;n<5;n++) pool.push(makePracticeQuestion(family,part));
-    questions.push(...pool.map(q=>({...q,family,part})));
-  }
-  return questions;
+  const parts = family === "listening" ? [4] : [3,4];
+  return parts.flatMap(part => {
+    const pool = family === "listening" ? PAST_PAPER_BANK.listening : (part === 3 ? PAST_PAPER_BANK.readingQA : PAST_PAPER_BANK.cloze);
+    return pool.map((item,index)=>({...makePracticeQuestion(family,part,index),family,part}));
+  });
 }
 function displayMockQuestion() {
   if(!mock.active)return;
-  if(mock.stage==="listening"&&mock.index>=20){startTransferPeriod();return;}
-  if(mock.stage==="reading"&&mock.index>=40){finishMock();return;}
+  if(mock.stage==="listening"&&mock.index>=PAST_REVIEW_LISTENING_COUNT){startTransferPeriod();return;}
+  if(mock.index>=PAST_REVIEW_TOTAL){finishMock();return;}
   const q=mock.questions[mock.index],host=document.getElementById("mockContent");
-  document.getElementById("mockInstructions").textContent=`${mock.stage==="listening"?"Listening":"Reading"} · Question ${mock.stage==="listening"?mock.index+1:mock.index-19} of 20 · Part ${q.part}`;
+  mock.stage=mock.index<PAST_REVIEW_LISTENING_COUNT?"listening":"reading";
+  document.getElementById("mockInstructions").textContent=`${mock.stage==="listening"?"Listening":"Reading"} · Part ${q.part}`;
   host.innerHTML="";
-  const count=document.createElement("div");count.className="exam-counter";count.textContent=`Question ${mock.index+1} of 40`;host.appendChild(count);
+  const count=document.createElement("div");count.className="exam-counter";count.textContent=`Question ${mock.index+1} of ${PAST_REVIEW_TOTAL}`;host.appendChild(count);
   const questionBox=document.createElement("div");host.appendChild(questionBox);
   renderExamQuestion(questionBox,q,answer=>{
     if(mock.answers[mock.index]!==undefined)return;
@@ -1614,26 +1379,24 @@ function displayMockQuestion() {
   },mock.answers[mock.index]??null);
   if(q.family==="listening"){const play=document.createElement("button");play.type="button";play.className="btn";play.textContent="🔊 Play audio twice";play.onclick=()=>playExamAudio(q);host.appendChild(play);}
   const controls=document.createElement("div");controls.className="exam-controls";
-  const prev=document.createElement("button");prev.type="button";prev.className="btn";prev.textContent="← Previous";prev.disabled=mock.index===0||mock.index===20;prev.onclick=()=>{mock.index--;displayMockQuestion();};
-  const next=document.createElement("button");next.type="button";next.className="btn btn-primary";next.textContent=mock.index===39?"Finish exam":"Next →";next.onclick=()=>{if(mock.index<39){mock.index++;displayMockQuestion();}else finishMock();};
+  const prev=document.createElement("button");prev.type="button";prev.className="btn";prev.textContent="← Previous";prev.disabled=mock.index===0||mock.index===PAST_REVIEW_LISTENING_COUNT;prev.onclick=()=>{mock.index--;displayMockQuestion();};
+  const next=document.createElement("button");next.type="button";next.className="btn btn-primary";next.textContent=mock.index===PAST_REVIEW_TOTAL-1?"Finish review":"Next →";next.onclick=()=>{if(mock.index<PAST_REVIEW_TOTAL-1){mock.index++;displayMockQuestion();}else finishMock();};
   controls.append(prev,next);host.appendChild(controls);
   if(q.family==="listening"&&mock.answers[mock.index]===undefined)playExamAudio(q);
 }
 function startTransferPeriod(){
   mock.stage="transfer";mock.transferSeconds=180;
-  const host=document.getElementById("mockContent");host.innerHTML=`<div class="exam-transfer"><h3>Listening answer transfer</h3><p>Use this 3-minute pause to check your listening answers before the reading section begins.</p><div class="exam-timer" id="transferTimer">03:00</div><div class="exam-report-grid" id="transferAnswers"></div></div>`;
+  const host=document.getElementById("mockContent");host.innerHTML=`<div class="exam-transfer"><h3>Listening answer transfer</h3><p>Use this 3-minute pause to review the 15 transcribed Listening Part 4 items.</p><div class="exam-timer" id="transferTimer">03:00</div><div class="exam-report-grid" id="transferAnswers"></div></div>`;
   const grid=document.getElementById("transferAnswers");
-  for(let i=0;i<20;i++){
-    const q=mock.questions[i],answer=mock.answers[i];
-    let display=answer===undefined?"—":String(answer);
-    if(answer!==undefined&&q.images){const position=q.images.findIndex(photo=>String(photo.key||photo.src)===String(answer));if(position>=0)display=String.fromCharCode(65+position);}
-    const cell=document.createElement("div");cell.textContent=`${i+1}. ${display}`;grid.appendChild(cell);
+  for(let i=0;i<PAST_REVIEW_LISTENING_COUNT;i++){
+    const answer=mock.answers[i];
+    const cell=document.createElement("div");cell.textContent=`${i+1}. ${answer===undefined?"—":String(answer)}`;grid.appendChild(cell);
   }
   document.getElementById("mockInstructions").textContent="Transfer time · Reading starts automatically when the 3-minute timer ends.";
   transferTimer=setInterval(()=>{
     mock.transferSeconds--;
     const el=document.getElementById("transferTimer");if(el)el.textContent=`${String(Math.floor(mock.transferSeconds/60)).padStart(2,"0")}:${String(mock.transferSeconds%60).padStart(2,"0")}`;
-    if(mock.transferSeconds<=0){clearInterval(transferTimer);transferTimer=null;mock.stage="reading";mock.index=20;displayMockQuestion();}
+    if(mock.transferSeconds<=0){clearInterval(transferTimer);transferTimer=null;mock.stage="reading";mock.index=PAST_REVIEW_LISTENING_COUNT;displayMockQuestion();}
   },1000);
 }
 function finishMock(){
@@ -1642,11 +1405,13 @@ function finishMock(){
   stopSpeech();
   mock.active=false;mock.stage="done";
   const score=mock.questions.reduce((n,q,i)=>n+(String(mock.answers[i])===String(q.answer)?1:0),0);
-  const parts=["Listening 1","Listening 2","Listening 3","Listening 4","Reading 1","Reading 2","Reading 3","Reading 4"].map((label,i)=>{const start=i<4?i*5:20+(i-4)*5;const correct=mock.questions.slice(start,start+5).reduce((n,q,j)=>n+(String(mock.answers[start+j])===String(q.answer)?1:0),0);return `<div>${label}: <b>${correct}/5</b></div>`;}).join("");
-  const clusterCounts={};mock.questions.forEach((q,i)=>{const card=CARDS.find(c=>c.id===q.cardId);if(!card)return;const key=card.cluster;clusterCounts[key]??={right:0,total:0};clusterCounts[key].total++;if(String(mock.answers[i])===String(q.answer))clusterCounts[key].right++;});
-  const clusterHtml=Object.entries(clusterCounts).map(([key,value])=>`<div>${escapeHtml(CLUSTERS[key]||`Cluster ${key}`)}: <b>${Math.round(value.right/value.total*100)}%</b> (${value.right}/${value.total})</div>`).join("")||"<div>Cluster diagnostic unavailable.</div>";
-  document.getElementById("mockInstructions").textContent="Exam complete. Review your score and the parts that need more practice.";
-  document.getElementById("mockContent").innerHTML=`<div class="exam-report"><h3>Score: ${score}/40 (${Math.round(score/40*100)}%)</h3><h4>Results by part</h4><div class="exam-report-grid">${parts}</div><h4>Vocabulary cluster diagnostic</h4><div class="exam-report-grid">${clusterHtml}</div></div><button class="btn btn-primary" id="btnRestartMock">Start a new mock exam</button>`;
+  const groups=[
+    ["Listening Part 4",0,PAST_REVIEW_LISTENING_COUNT],
+    ["Reading Part 3",PAST_REVIEW_LISTENING_COUNT,PAST_REVIEW_LISTENING_COUNT+PAST_PAPER_BANK.readingQA.length],
+    ["Reading Part 4",PAST_REVIEW_LISTENING_COUNT+PAST_PAPER_BANK.readingQA.length,PAST_REVIEW_TOTAL]
+  ].map(([label,start,end])=>{const correct=mock.questions.slice(start,end).reduce((n,q,j)=>n+(String(mock.answers[start+j])===String(q.answer)?1:0),0);return `<div>${label}: <b>${correct}/${end-start}</b></div>`;}).join("");
+  document.getElementById("mockInstructions").textContent="Past-paper review complete.";
+  document.getElementById("mockContent").innerHTML=`<div class="exam-report"><h3>Score: ${score}/${PAST_REVIEW_TOTAL} (${Math.round(score/PAST_REVIEW_TOTAL*100)}%)</h3><h4>Results by section</h4><div class="exam-report-grid">${groups}</div></div><button class="btn btn-primary" id="btnRestartMock">Restart past-paper review</button>`;
   document.getElementById("btnRestartMock").onclick=startMock;
   document.getElementById("mockTimer").textContent=`${String(Math.floor(mock.seconds/60)).padStart(2,"0")}:${String(mock.seconds%60).padStart(2,"0")}`;
 }
