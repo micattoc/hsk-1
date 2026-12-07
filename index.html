@@ -95,16 +95,17 @@
     .tab-panel.active { display: block; }
 
     /* Cluster Pills & Stats */
-    .cluster-bar {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
-      scrollbar-width: none;
-    }
-    .cluster-bar::-webkit-scrollbar { display: none; }
+    .cluster-bar { display: block; width: min(100%, 360px); margin-bottom: 10px; }
     .pill {
       white-space: nowrap; min-height: 38px; padding: 6px 14px;
       border-radius: 999px; border: 1px solid var(--border);
       background: var(--surface); color: var(--text);
       font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .cluster-bar, #commuteClusterSelect {
+      appearance: none; -webkit-appearance: none; padding-right: 38px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
     }
     .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
@@ -154,7 +155,7 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
     .btn-primary {
-      background: var(--accent); color: #fff; border-color: var(--accent); width: 100%;
+      background: var(--accent); color: #fff; border-color: var(--accent);
     }
     .btn-warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     [data-theme="dark"] .btn-warn { background: #451a03; color: #fde68a; border-color: #b45309; }
@@ -253,6 +254,7 @@
     .commute-controls {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px;
     }
+    #btnCommutePlayPause { width: 100%; grid-column: 2; }
     .commute-options {
       display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
       padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.85rem;
@@ -295,6 +297,13 @@
     }
     .exam-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
     .exam-toolbar, .exam-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .exam-controls > button:last-child { margin-left: auto; }
+    .exam-controls.mock-controls.has-audio { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+    .mock-controls.has-audio > button:first-child { justify-self: start; }
+    .mock-controls.has-audio > .exam-audio-play { justify-self: center; margin: 0; }
+    .mock-controls.has-audio > button:last-child { justify-self: end; margin-left: 0; }
+    #btnListeningPlay { width: auto; margin-right: auto; }
+    .exam-audio-play { display: flex; width: max-content; margin: 0 auto 0 0; }
     .exam-toolbar { margin-bottom: 12px; }
     .exam-toolbar select { max-width: 100%; }
     .exam-counter { color: var(--text-muted); font-size: .84rem; font-weight: 700; margin-bottom: 18px; }
@@ -308,12 +317,16 @@
     .exam-photo-choice span { display: block; margin-top: 4px; font-weight: 800; }
     .exam-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
     .exam-choice-grid.three-across { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .exam-choice-grid.compact-tf { display: flex; justify-content: center; gap: 12px; }
+    .exam-choice-grid.compact-tf .exam-answer-choice { flex: 0 0 64px; width: 64px; text-align: center; }
     .exam-answer-choice { text-align: left; min-height: 44px; }
     .exam-answer-choice.correct, .exam-photo-choice.correct { border: 2px solid #16a34a; background: #dcfce7; color: #14532d; }
     .exam-answer-choice.incorrect, .exam-photo-choice.incorrect { border: 2px solid #dc2626; background: #fee2e2; color: #7f1d1d; }
     [data-theme="dark"] .exam-answer-choice.correct, [data-theme="dark"] .exam-photo-choice.correct { background: #14532d; color: #dcfce7; }
     [data-theme="dark"] .exam-answer-choice.incorrect, [data-theme="dark"] .exam-photo-choice.incorrect { background: #7f1d1d; color: #fee2e2; }
     .exam-feedback { min-height: 24px; font-weight: 700; margin: 8px 0; }
+    #listeningQuestion .exam-feedback, #readingQuestion .exam-feedback { text-align: center; }
+    #mockContent .exam-feedback { text-align: center; }
     .exam-image-missing { display: grid; place-items: center; text-align: center; padding: 8px; color: var(--text-muted); font-size: .72rem; overflow-wrap: anywhere; }
     .exam-transfer, .exam-report { padding: 16px; border-radius: 12px; background: var(--surface-2); margin: 12px 0; }
     .exam-timer { font-size: 1.4rem; font-weight: 900; color: var(--accent-text); }
@@ -342,7 +355,7 @@
   <main>
     <!-- TAB 1: INTERACTIVE FLASHCARDS -->
     <section id="tab-flashcards" class="tab-panel active">
-      <div class="cluster-bar" id="clusterBar"></div>
+      <select class="pill cluster-bar" id="clusterBar" aria-label="Flashcard cluster"></select>
 
       <div class="stats-strip">
         <div class="stat-chips">
@@ -377,8 +390,6 @@
             <button class="btn" id="btnPlaySentence">🎧 Sentence (0.85x)</button>
           </div>
 
-          <button class="btn btn-primary front-only" id="btnFlip">Flip Card / Show Meaning</button>
-
           <div class="back-section">
             <div class="target-header">
               <div class="target-pinyin" id="backPinyin"></div>
@@ -403,7 +414,7 @@
 
           <div class="nav-card-row">
             <button class="btn" id="btnPrevCard">← Prev</button>
-            <button class="btn" id="btnFlipToggle" style="flex:1;">Flip Card</button>
+            <button class="btn" id="btnFlipToggle" style="flex:1;">Flip Card / Show Meaning</button>
             <button class="btn" id="btnNextCard">Next →</button>
           </div>
         </div>
@@ -418,15 +429,7 @@
             <h2 style="margin:0;font-size:1.1rem;">Commute Recall Quiz</h2>
             <span style="font-size:0.8rem;color:var(--text-muted);" id="commuteTrackInfo">Item 1 of 300</span>
           </div>
-          <select id="commuteClusterSelect" class="pill">
-            <option value="all">All 300 Words</option>
-            <option value="1">Cluster 1: Actions & Objects</option>
-            <option value="2">Cluster 2: Spatial & Places</option>
-            <option value="3">Cluster 3: Time & Quantity</option>
-            <option value="4">Cluster 4: People & Roles</option>
-            <option value="5">Cluster 5: Questions & Grammar</option>
-            <option value="6">Cluster 6: Descriptors & Social</option>
-          </select>
+          <select id="commuteClusterSelect" class="pill" aria-label="Commute quiz cluster"></select>
         </div>
 
         <div class="commute-display">
@@ -709,8 +712,27 @@ let activeCluster = "all";
 let deckQueue = [...CARDS];
 let deckPos = 0;
 const PROGRESS_KEY = "hsk1_progress_v1";
+const STATUS_DATES_KEY = "hsk1_status_dates_v1";
 const validStatuses = new Set(["new", "familiar", "mastered"]);
 let progress = loadProgress();
+let statusDates = loadStatusDates();
+const REVIEW_INTERVAL_DAYS = 1;
+
+function loadStatusDates() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STATUS_DATES_KEY) || "{}");
+    if (!stored || typeof stored !== "object" || Array.isArray(stored)) return {};
+    return Object.fromEntries(Object.entries(stored).filter(([id, item]) =>
+      CARDS.some(card => String(card.id) === String(id)) && item &&
+      validStatuses.has(item.status) && Number.isFinite(Date.parse(item.savedAt))
+    ).map(([id, item]) => [Number(id), { status: item.status, savedAt: new Date(item.savedAt).toISOString() }]));
+  } catch { return {}; }
+}
+CARDS.forEach(card => {
+  if (getCardStatus(card.id) === "familiar" && statusDates[card.id]?.status !== "familiar") {
+    statusDates[card.id] = { status: "familiar", savedAt: new Date().toISOString() };
+  }
+});
 
 function loadProgress() {
   try {
@@ -734,8 +756,26 @@ function loadProgress() {
 
 function saveProgress() {
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+  localStorage.setItem(STATUS_DATES_KEY, JSON.stringify(statusDates));
 }
 function getCardStatus(id) { return progress[id] || "new"; }
+function dueForReviewCards() {
+  const today = new Date();
+  const todayKey = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return CARDS.filter(card => {
+    if (getCardStatus(card.id) !== "familiar") return false;
+    const saved = statusDates[card.id];
+    if (saved?.status !== "familiar") return false;
+    const date = new Date(saved.savedAt);
+    const savedDayKey = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+    return (todayKey - savedDayKey) / 86400000 >= REVIEW_INTERVAL_DAYS;
+  });
+}
+function cardsForCluster(cluster) {
+  if (cluster === "all") return [...CARDS];
+  if (cluster === "due") return dueForReviewCards();
+  return CARDS.filter(card => card.cluster === cluster);
+}
 function progressCounts() {
   return CARDS.reduce((counts, card) => { counts[getCardStatus(card.id)]++; return counts; }, { new: 0, familiar: 0, mastered: 0 });
 }
@@ -748,21 +788,42 @@ function renderProgressSummary() {
 }
 
 function buildClusterBar() {
-  const bar = document.getElementById("clusterBar");
-  bar.innerHTML = "";
-  Object.entries(CLUSTERS).forEach(([k, label]) => {
-    const btn = document.createElement("button");
-    btn.className = "pill" + (activeCluster === k ? " active" : "");
-    btn.textContent = label;
-    btn.onclick = () => {
-      activeCluster = k;
-      deckQueue = k === "all" ? [...CARDS] : CARDS.filter(c => c.cluster === k);
-      deckPos = 0;
-      buildClusterBar();
-      renderCard();
-    };
-    bar.appendChild(btn);
+  const select = document.getElementById("clusterBar");
+  select.innerHTML = "";
+  const dueCount = dueForReviewCards().length;
+  const options = [["all", "All 300 Words"], ["due", `Due for Review (${dueCount})`], ...Object.entries(CLUSTERS)];
+  options.forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    if (value === "due" && dueCount === 0) option.disabled = true;
+    select.appendChild(option);
   });
+  select.value = activeCluster;
+  buildCommuteClusterSelect();
+  select.onchange = () => {
+    activeCluster = select.value;
+    deckQueue = cardsForCluster(activeCluster);
+    deckPos = 0;
+    renderCard();
+  };
+}
+
+function buildCommuteClusterSelect() {
+  const select = document.getElementById("commuteClusterSelect");
+  if (!select) return;
+  const selected = select.value || "all";
+  const dueCount = dueForReviewCards().length;
+  const options = [["all", "All 300 Words"], ["due", `Due for Review (${dueCount})`], ...Object.entries(CLUSTERS)];
+  select.innerHTML = "";
+  options.forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    if (value === "due" && dueCount === 0) option.disabled = true;
+    select.appendChild(option);
+  });
+  select.value = selected === "due" && dueCount === 0 ? "all" : selected;
 }
 
 function getCurrentCard() {
@@ -826,9 +887,6 @@ document.getElementById("btnPlaySentence").onclick = () => {
   const res = resolveCardSentence(c);
   if (res.hanzi) speakText(res.hanzi, "zh-CN", 0.85);
 };
-document.getElementById("btnFlip").onclick = () => {
-  document.getElementById("flashcard").classList.add("flipped");
-};
 document.getElementById("btnFlipToggle").onclick = () => {
   document.getElementById("flashcard").classList.toggle("flipped");
 };
@@ -844,13 +902,24 @@ document.getElementById("btnNextCard").onclick = () => {
 // Progress status is independent of the study queue: New, Familiar, or Mastered.
 [["btnStatusNew", "new"], ["btnStatusFamiliar", "familiar"], ["btnStatusMastered", "mastered"]].forEach(([buttonId, status]) => {
   document.getElementById(buttonId).onclick = () => {
-    progress[getCurrentCard().id] = status;
+    const id = getCurrentCard().id;
+    progress[id] = status;
+    statusDates[id] = { status, savedAt: new Date().toISOString() };
+    if (activeCluster === "due") {
+      deckQueue = cardsForCluster("due");
+      if (!deckQueue.length) { activeCluster = "all"; deckQueue = [...CARDS]; }
+      deckPos = Math.min(deckPos, deckQueue.length - 1);
+    }
+    buildClusterBar();
     saveProgress();
     renderCard(true);
   };
 });
 document.getElementById("btnResetProgress").onclick = () => {
   progress = {};
+  statusDates = {};
+  if (activeCluster === "due") { activeCluster = "all"; deckQueue = [...CARDS]; deckPos = 0; }
+  buildClusterBar();
   saveProgress();
   renderCard(true);
 };
@@ -859,7 +928,7 @@ document.getElementById("btnResetProgress").onclick = () => {
 document.getElementById("searchInput").addEventListener("input", e => {
   const q = e.target.value.trim().toLowerCase();
   if (!q) {
-    deckQueue = activeCluster === "all" ? [...CARDS] : CARDS.filter(c => c.cluster === activeCluster);
+    deckQueue = cardsForCluster(activeCluster);
     deckPos = 0;
     renderCard(false);
     return;
@@ -1064,7 +1133,11 @@ document.getElementById("commuteClusterSelect").onchange = e => {
   const val = e.target.value;
   const wasSpeaking = commuteAudioRunning;
   cancelCommuteAudio();
-  commuteList = val === "all" ? [...CARDS] : CARDS.filter(c => c.cluster === val);
+  commuteList = cardsForCluster(val);
+  if (!commuteList.length) {
+    e.target.value = "all";
+    commuteList = [...CARDS];
+  }
   commuteIdx = 0;
   renderCommuteCard();
   if (wasSpeaking) playCommutePrompt();
@@ -1235,7 +1308,8 @@ function renderExamQuestion(target, question, onAnswer, selected = null) {
     question.choices.forEach(option=>{const btn=document.createElement("button");btn.type="button";btn.className="exam-answer-choice";btn.innerHTML=`${option.pinyin?`<span class="exam-option-pinyin">${escapeHtml(option.pinyin)}</span>`:""}<span class="hanzi-text">${escapeHtml(option.text)}</span>`;btn.disabled=selected!==null;const key=String(option.text);if(selected!==null&&key===String(question.answer))btn.classList.add("correct");else if(selected!==null&&key===String(selected))btn.classList.add("incorrect");btn.onclick=()=>onAnswer(key);grid.appendChild(btn);});target.appendChild(grid);
   }
   if (question.kind==="tf-photo" || question.kind==="reading-check") {
-    const grid=document.createElement("div");grid.className="exam-choice-grid";
+    const isPart1TrueFalse=question.kind==="tf-photo"&&Number(question.part)===1;
+    const grid=document.createElement("div");grid.className=`exam-choice-grid${isPart1TrueFalse?" compact-tf":""}`;
     [{text:"✓",key:"true"},{text:"×",key:"false"}].forEach(option=>{const btn=document.createElement("button");btn.type="button";btn.className="exam-answer-choice";btn.textContent=option.text;btn.disabled=selected!==null;if(selected!==null&&option.key===String(question.answer))btn.classList.add("correct");else if(selected!==null&&option.key===String(selected))btn.classList.add("incorrect");btn.onclick=()=>onAnswer(option.key);grid.appendChild(btn);});target.appendChild(grid);
   }
   if (selected!==null) { const result=document.createElement("p");result.className="exam-feedback";result.textContent=String(selected)===String(question.answer)?"Correct":"Not quite.";target.appendChild(result); }
@@ -1294,11 +1368,12 @@ function displayMockQuestion() {
     mock.answers[mock.index]=answer;
     displayMockQuestion();
   },mock.answers[mock.index]??null);
-  if(q.family==="listening"){const play=document.createElement("button");play.type="button";play.className="btn";play.textContent="🔊 Play audio twice";play.onclick=()=>playExamAudio(q);host.appendChild(play);}
-  const controls=document.createElement("div");controls.className="exam-controls";
+  const controls=document.createElement("div");controls.className=`exam-controls mock-controls${q.family==="listening"?" has-audio":""}`;
   const prev=document.createElement("button");prev.type="button";prev.className="btn";prev.textContent="← Previous";prev.disabled=mock.index===0;prev.onclick=()=>{mock.index--;displayMockQuestion();};
   const next=document.createElement("button");next.type="button";next.className="btn btn-primary";next.textContent=mock.index===PAST_REVIEW_TOTAL-1?"Finish review":"Next →";next.onclick=()=>{if(mock.index<PAST_REVIEW_TOTAL-1){mock.index++;displayMockQuestion();}else finishMock();};
-  controls.append(prev,next);host.appendChild(controls);
+  controls.append(prev);
+  if(q.family==="listening"){const play=document.createElement("button");play.type="button";play.className="btn exam-audio-play";play.textContent="🔊 Play audio twice";play.onclick=()=>playExamAudio(q);controls.appendChild(play);}
+  controls.append(next);host.appendChild(controls);
   if(q.family==="listening"&&mock.answers[mock.index]===undefined)playExamAudio(q);
 }
 function finishMock(){
@@ -1373,7 +1448,15 @@ document.getElementById("btnCloseChecklist").onclick = () => {
   document.getElementById("checklistModal").classList.remove("open");
 };
 document.getElementById("btnExportProgress").onclick = () => {
-  const payload = { format: "hsk1-progress", version: 1, exportedAt: new Date().toISOString(), statuses: progress };
+  const exportedAt = new Date().toISOString();
+  CARDS.forEach(card => {
+    const status = getCardStatus(card.id);
+    if (statusDates[card.id]?.status !== status || !Number.isFinite(Date.parse(statusDates[card.id]?.savedAt || ""))) {
+      statusDates[card.id] = { status, savedAt: exportedAt };
+    }
+  });
+  saveProgress();
+  const payload = { format: "hsk1-progress", version: 2, exportedAt, statuses: progress, statusDates };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -1392,15 +1475,29 @@ document.getElementById("progressFileInput").onchange = async event => {
     const source = imported?.format === "hsk1-progress" ? imported.statuses : imported;
     if (!source || typeof source !== "object" || Array.isArray(source)) throw new Error("Expected an HSK progress JSON object.");
     const replacement = {};
+    const replacementDates = {};
+    const importDate = Number.isFinite(Date.parse(imported?.exportedAt || ""))
+      ? new Date(imported.exportedAt).toISOString() : new Date().toISOString();
     for (const [id, status] of Object.entries(source)) {
       const numericId = Number(id);
       if (!Number.isInteger(numericId) || !CARDS.some(card => card.id === numericId) || !validStatuses.has(status)) {
         throw new Error(`Invalid word ID or status: ${id} = ${status}`);
       }
       replacement[numericId] = status;
+      const saved = imported?.statusDates?.[id];
+      replacementDates[numericId] = saved?.status === status && Number.isFinite(Date.parse(saved.savedAt))
+        ? { status, savedAt: new Date(saved.savedAt).toISOString() }
+        : { status, savedAt: importDate };
     }
     progress = replacement;
+    statusDates = replacementDates;
     saveProgress();
+    if (activeCluster === "due") {
+      deckQueue = cardsForCluster("due");
+      if (!deckQueue.length) { activeCluster = "all"; deckQueue = [...CARDS]; }
+      deckPos = 0;
+    }
+    buildClusterBar();
     renderCard(true);
     if (document.getElementById("checklistModal").classList.contains("open")) document.getElementById("btnChecklist").click();
   } catch (error) {
