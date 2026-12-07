@@ -1128,7 +1128,7 @@ function shuffled(list) {
 function paperPhoto(family,paper,part,questionIndex,label) {
   const paperIndex=PAPER_INDEX[paper];
   const number=family==="listening"?paperIndex*15+(part-1)*5+questionIndex+1:
-    Number(part)===1?paperIndex*5+questionIndex+1:16+paperIndex*6+questionIndex;
+    Number(part)===1?paperIndex*5+questionIndex+1:16+paperIndex*5+questionIndex;
   return {key:`${family}-${paper}-${part}-${questionIndex+1}`,photoSrc:`assets/photos/question-images/${family}/${number}.png`,label};
 }
 function imageOption(card) {
@@ -1155,7 +1155,7 @@ function paperItems(family,part,paper) {
     paper,number:21+i,part:1,kind:"tf-photo",prompt:word,imageWord:word,photoTarget:paperPhoto("reading",paper,1,i,word),answer:keys.reading1[i],source:`${paper} Reading Q${21+i}`
   }));
   if(family==="reading"&&p==="2") return VISUAL_PAPER_BANK.readingSentences[paper].map((item,i)=>({
-    paper,number:26+i,part:2,kind:"visual-choice",prompt:item.prompt,imageWord:item.imageWord,photoTarget:paperPhoto("reading",paper,2,i+1,item.imageWord),printedAnswer:keys.reading2[i],source:`${paper} Reading Q${26+i}`
+    paper,number:26+i,part:2,kind:"visual-choice",prompt:item.prompt,imageWord:item.imageWord,photoTarget:paperPhoto("reading",paper,2,i,item.imageWord),printedAnswer:keys.reading2[i],source:`${paper} Reading Q${26+i}`
   }));
   if(family==="reading"&&p==="3") return PAST_PAPER_BANK.readingQA.filter(item=>item.paper===paper);
   if(family==="reading"&&p==="4") return PAST_PAPER_BANK.cloze.filter(item=>item.paper===paper);
@@ -1180,7 +1180,8 @@ function preparePaperSection(family,part,paper) {
     return items.map(item=>({...item,images,answer:item.photoTarget.key}));
   }
   if(family==="reading"&&Number(part)===2){
-    const example=paperPhoto("reading",paper,2,0,"书");
+    const bookCard=VISUAL_PHOTO_POOL.find(card=>card.word_hanzi==="书");
+    const example=bookCard?{key:`reading-${paper}-part2-example`,photoSrc:photoPathForCard(bookCard),label:"书"}:null;
     const correct=[example,...items.map(item=>item.photoTarget)];
     const images=randomImageChoices(correct,6,0);
     return items.map(item=>({...item,images,answer:item.photoTarget.key}));
@@ -1237,7 +1238,7 @@ function renderExamQuestion(target, question, onAnswer, selected = null) {
     const grid=document.createElement("div");grid.className="exam-choice-grid";
     [{text:"✓",key:"true"},{text:"×",key:"false"}].forEach(option=>{const btn=document.createElement("button");btn.type="button";btn.className="exam-answer-choice";btn.textContent=option.text;btn.disabled=selected!==null;if(selected!==null&&option.key===String(question.answer))btn.classList.add("correct");else if(selected!==null&&option.key===String(selected))btn.classList.add("incorrect");btn.onclick=()=>onAnswer(option.key);grid.appendChild(btn);});target.appendChild(grid);
   }
-  if (selected!==null) { const result=document.createElement("p");result.className="exam-feedback";result.textContent=String(selected)===String(question.answer)?"Correct":"Not quite — the correct answer is highlighted.";target.appendChild(result); }
+  if (selected!==null) { const result=document.createElement("p");result.className="exam-feedback";result.textContent=String(selected)===String(question.answer)?"Correct":"Not quite.";target.appendChild(result); }
 }
 
 async function playExamAudio(question) {
