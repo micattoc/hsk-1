@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HSK 1 Chinese Exam Prep (300 Words)</title>
+  <title>HSK 1 Chinese Exam Prep</title>
   <style>
     :root {
       --bg: #f6f7fb;
@@ -53,7 +53,7 @@
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
-      padding-bottom: 132px;
+      padding-left: 88px;
     }
     header {
       position: sticky; top: 0; z-index: 40;
@@ -76,18 +76,17 @@
     .icon-btn:active { transform: scale(0.97); }
     main { max-width: 780px; margin: 0 auto; padding: 14px 14px 28px; }
 
-    /* Bottom/Top Tab Navigation */
+    /* Left-side tab navigation */
     .tab-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-      background: var(--surface); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      padding: 6px 8px env(safe-area-inset-bottom, 8px);
-      gap: 6px;
-      grid-auto-rows: 50px;
+      position: fixed; top: 0; bottom: 0; left: 0; right: auto; z-index: 45;
+      width: 88px; background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: stretch;
+      padding: 10px 6px calc(10px + env(safe-area-inset-bottom, 0px));
+      gap: 6px; overflow-y: auto;
     }
     .tab-btn {
-      min-height: 44px; border: none; background: transparent; color: var(--text-muted);
-      border-radius: 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      width: 100%; min-height: 58px; flex: 0 0 auto; border: none; background: transparent; color: var(--text-muted);
+      border-radius: 12px; padding: 6px 2px; font-size: 0.7rem; font-weight: 700; cursor: pointer; text-align: center;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     }
     .tab-btn.active { background: var(--accent-soft); color: var(--accent-text); }
@@ -180,10 +179,6 @@
     }
     .target-english { font-size: 1.12rem; font-weight: 700; }
 
-    .tone-legend {
-      display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
-      font-size: 0.72rem; margin-top: 8px; font-weight: 700;
-    }
     .t1 { color: var(--t1); }
     .t2 { color: var(--t2); }
     .t3 { color: var(--t3); }
@@ -192,7 +187,7 @@
 
     .frame-box {
       margin-top: 16px; padding: 14px; border-radius: 14px;
-      background: var(--surface-2); border: 1px solid var(--border);
+      background: var(--surface-2); border: 1px solid var(--border); text-align: center;
     }
     .frame-pattern {
       display: inline-block; font-size: 0.78rem; font-weight: 700;
@@ -202,9 +197,9 @@
     .sentence-pinyin { font-size: 1.08rem; font-weight: 700; margin-bottom: 4px; }
     .sentence-hanzi { font-size: 3.1rem; font-weight: 400; line-height: 1.4; font-family: var(--hanzi-font); }
     .sentence-hanzi .hl-word { font-weight: 400; }
-    .commute-hanzi, .commute-sentence, .fixed-token, .slot-chip > span, .exam-prompt, .hanzi-text { font-family: var(--hanzi-font); font-weight: 400; }
-    .hanzi-text, .slot-chip > span { font-size: 2em; }
-    .exam-answer-choice small { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .commute-hanzi, .commute-sentence, .exam-prompt, .hanzi-text { font-family: var(--hanzi-font); font-weight: 400; }
+    .hanzi-text { font-size: 2em; }
+    .exam-option-pinyin { display: block; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 1.6em; line-height: 1.35; margin-bottom: 4px; color: var(--text-muted); }
     .hl-word {
       background: var(--highlight-bg); color: var(--highlight-text);
       padding: 1px 6px; border-radius: 8px; font-weight: 900;
@@ -263,27 +258,6 @@
       padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.85rem;
     }
 
-    /* Tab 3: Sentence Matrix */
-    .matrix-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-    .frame-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .matrix-slots {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
-      padding: 14px 10px; background: var(--surface-2); border-radius: 14px; margin-bottom: 14px;
-    }
-    .slot-chip {
-      min-height: 46px; padding: 8px 14px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      font-size: 1rem; font-weight: 800;
-      display: inline-flex; flex-direction: column; align-items: center;
-    }
-    .slot-chip small { font-size: 0.66rem; color: var(--accent-text); font-weight: 700; text-transform: uppercase; }
-    .fixed-token { font-size: 2.5rem; padding: 0 4px; }
-    .matrix-output { text-align: center; padding: 12px; border-top: 1px solid var(--border); }
-
     /* Modal / Wheel Picker / Checklist */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.55);
@@ -325,14 +299,15 @@
     .exam-toolbar select { max-width: 100%; }
     .exam-counter { color: var(--text-muted); font-size: .84rem; font-weight: 700; margin-bottom: 18px; }
     .exam-instructions { color: var(--text-muted); font-size: .88rem; margin: 0 0 12px; }
-    .exam-prompt { font-size: 2.1rem; margin: 4px 0 22px; padding: 8px 0 14px; line-height: 1.8; }
-    .exam-pinyin { color: var(--text-muted); font-size: .9rem; margin-top: 2px; }
+    .exam-prompt { font-size: 2.1rem; margin: 4px 0 22px; padding: 8px 0 14px; line-height: 1.8; white-space: pre-line; }
+    .exam-pinyin { color: var(--text-muted); font-size: 1.9rem; line-height: 1.45; white-space: pre-line; margin-top: 2px; }
     .exam-visual-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
     .exam-visual-grid.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .exam-photo-choice, .exam-answer-choice { min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--text); cursor: pointer; font: inherit; }
     .exam-photo-choice img, .exam-feature-photo { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; background: var(--surface); margin-inline: auto; }
     .exam-photo-choice span { display: block; margin-top: 4px; font-weight: 800; }
     .exam-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+    .exam-choice-grid.three-across { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .exam-answer-choice { text-align: left; min-height: 44px; }
     .exam-answer-choice.correct, .exam-photo-choice.correct { border: 2px solid #16a34a; background: #dcfce7; color: #14532d; }
     .exam-answer-choice.incorrect, .exam-photo-choice.incorrect { border: 2px solid #dc2626; background: #fee2e2; color: #7f1d1d; }
@@ -344,6 +319,11 @@
     .exam-timer { font-size: 1.4rem; font-weight: 900; color: var(--accent-text); }
     .exam-report-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     @media (max-width: 430px) { .exam-visual-grid { gap: 6px; } .exam-photo-choice { padding: 5px; } .exam-panel { padding: 12px; } }
+    @media (max-width: 430px) {
+      body { padding-left: 72px; }
+      .tab-nav { width: 72px; padding-left: 4px; padding-right: 4px; }
+      .tab-btn { min-height: 54px; font-size: 0.64rem; }
+    }
   </style>
 </head>
 <body>
@@ -405,13 +385,6 @@
               <div class="target-hanzi" id="backHanzi"></div>
               <div class="target-pos" id="backPos"></div>
               <div class="target-english" id="backEnglish"></div>
-              <div class="tone-legend">
-                <span class="t1">1st Red</span>
-                <span class="t2">2nd Green</span>
-                <span class="t3">3rd Blue</span>
-                <span class="t4">4th Purple</span>
-                <span class="t0">Neutral Grey</span>
-              </div>
             </div>
 
             <div class="frame-box">
@@ -486,32 +459,9 @@
       </div>
     </section>
 
-    <!-- TAB 3: SENTENCE FRAME MATRIX -->
-    <section id="tab-matrix" class="tab-panel">
-      <div class="matrix-card">
-        <h2 style="margin:0 0 10px;font-size:1.1rem;">Official Sentence Library</h2>
-        <div class="matrix-slots" id="matrixSlots"></div>
-
-        <div class="matrix-output">
-          <div class="sentence-pinyin" id="matrixPinyin"></div>
-          <div class="sentence-hanzi" id="matrixHanzi"></div>
-          <div class="sentence-english" id="matrixEnglish"></div>
-          <div class="audio-row" style="margin-top:14px;">
-            <button class="btn btn-primary" id="btnMatrixSpeak">🔊 Play Example Sentence</button>
-            <button class="btn" id="btnMatrixRandom">Next official example</button>
-          </div>
-          <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:0.85rem;font-weight:700;">Pronunciation speed:</span>
-            <button class="pill" id="btnMatrixSpeed05">0.5x</button>
-            <button class="pill active" id="btnMatrixSpeed08">0.8x</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section id="tab-listening" class="tab-panel">
       <div class="exam-panel">
-        <div class="exam-toolbar"><h2 style="margin:0;font-size:1.1rem;">Listening Past-Paper Questions · 听力</h2><select class="pill" id="listeningPartSelect"><option value="1">Part 1 · Transcript prompts</option><option value="2">Part 2 · Transcript statements</option><option value="3">Part 3 · Transcript dialogues</option><option value="4">Part 4 · Question and statement</option></select></div>
+        <div class="exam-toolbar"><h2 style="margin:0;font-size:1.1rem;">Listening</h2><select class="pill" id="listeningPartSelect"><option value="1">Part 1</option><option value="2">Part 2</option><option value="3">Part 3</option><option value="4">Part 4</option></select></div>
         <div class="exam-counter" id="listeningCounter"></div>
         <div id="listeningQuestion"></div>
         <div class="exam-controls"><button class="btn btn-primary" id="btnListeningPlay">🔊 Play audio twice</button><button class="btn" id="btnListeningNext">Next question →</button></div>
@@ -520,7 +470,7 @@
 
     <section id="tab-reading" class="tab-panel">
       <div class="exam-panel">
-        <div class="exam-toolbar"><h2 style="margin:0;font-size:1.1rem;">Reading Past-Paper Questions · 阅读</h2><select class="pill" id="readingPartSelect"><option value="3">Part 3 · Dialogue Q&amp;A</option><option value="4">Part 4 · Cloze</option></select></div>
+        <div class="exam-toolbar"><h2 style="margin:0;font-size:1.1rem;">Reading</h2><select class="pill" id="readingPartSelect"><option value="1">Part 1</option><option value="2">Part 2</option><option value="3">Part 3</option><option value="4">Part 4</option></select></div>
         <div class="exam-counter" id="readingCounter"></div>
         <div id="readingQuestion"></div>
         <div class="exam-controls"><button class="btn" id="btnReadingNext">Next question →</button></div>
@@ -529,7 +479,7 @@
 
     <section id="tab-mock" class="tab-panel">
       <div class="exam-panel">
-        <div class="exam-toolbar"><h2 style="margin:0;font-size:1.1rem;">Past-Paper Review Set · 过去试题</h2><span class="exam-timer" id="mockTimer">40:00</span></div>
+        <div class="exam-toolbar"><h2 style="margin:0;font-size:1.1rem;">Past-Paper Set</h2><span class="exam-timer" id="mockTimer">40:00</span></div>
         <p class="exam-instructions" id="mockInstructions"></p>
         <div id="mockContent"><button class="btn btn-primary" id="btnStartMock">Start review</button></div>
       </div>
@@ -539,7 +489,6 @@
   <nav class="tab-nav">
     <button class="tab-btn active" data-tab="flashcards"><span class="ico">🗂️</span>Flashcards</button>
     <button class="tab-btn" data-tab="commute"><span class="ico">🎧</span>Commute Loop</button>
-    <button class="tab-btn" data-tab="matrix"><span class="ico">🧩</span>Matrix</button>
     <button class="tab-btn" data-tab="listening"><span class="ico">🎧</span>Listening</button>
     <button class="tab-btn" data-tab="reading"><span class="ico">📖</span>Reading</button>
     <button class="tab-btn" data-tab="mock"><span class="ico">⏱️</span>Mock Exam</button>
@@ -584,6 +533,8 @@
 <script src="raw_cards.js"></script>
 <script src="official_wordlist_examples.js"></script>
 <script src="past_paper_bank.js"></script>
+<script src="visual_paper_bank.js"></script>
+<script src="question_pinyin_bank.js"></script>
 <script>
 // ============================================================
 // 1. CLUSTER METADATA & EXACT 300-WORD HSK 1 DATABASE
@@ -603,53 +554,6 @@ const CLUSTERS = {
 // ============================================================
 // 2. LOOKUP & DYNAMIC HYDRATION (EMOJI MNEMONICS + SLOT SWAP)
 // ============================================================
-const SLOT_EN_MAP = {
-  "我":"I","你":"you","他":"he","她":"she","它":"it","我们":"we","你们":"you all","他们":"they","她们":"they","它们":"they",
-  "大家":"everyone","爸爸":"dad","妈妈":"mom","哥哥":"older brother","姐姐":"older sister","弟弟":"younger brother","妹妹":"younger sister",
-  "儿子":"son","女儿":"daughter","孩子":"child","小朋友":"little child","家人":"family","朋友":"friend","同学":"classmate",
-  "老师":"teacher","学生":"student","大学生":"university student","中学生":"middle school student","小学生":"primary school student",
-  "医生":"doctor","先生":"Mr.","女士":"lady","男朋友":"boyfriend","女朋友":"girlfriend","人":"people",
-  "茶":"tea","水":"water","牛奶":"milk","苹果":"apple","包子":"steamed buns","面包":"bread","鸡蛋":"egg",
-  "米饭":"cooked rice","面条儿":"noodles","饺子":"dumplings","水果":"fruit","菜":"dishes","饭":"meal",
-  "早饭":"breakfast","午饭":"lunch","晚饭":"dinner","喝茶":"drink tea","休息":"rest","回家":"go home",
-  "汉语":"Chinese","中文":"Chinese","汉字":"Chinese characters","字":"character","书":"book","杯子":"cup","电脑":"computer",
-  "手机":"cell phone","电话":"telephone","电视":"television","电影":"movie","衣服":"clothes","新衣服":"new clothes",
-  "桌子":"table","椅子":"chair","车":"car","出租车":"taxi","火车":"train","飞机":"airplane","猫":"cat","狗":"dog",
-  "学校":"school","大学":"university","小学":"primary school","中学":"middle school","公司":"company","医院":"hospital",
-  "商店":"store","书店":"bookstore","超市":"supermarket","饭店":"restaurant","电影院":"cinema","房间":"room","家":"home",
-  "中国":"China","这里":"here","那里":"there","这儿":"here","那儿":"there","这边":"this side","那边":"that side","外边":"outside",
-  "上":"on","下":"under","里":"inside","外":"outside","前":"front","后":"behind",
-  "一":"one","二":"two","两":"two","三":"three","四":"four","五":"five","六":"six","七":"seven","八":"eight","九":"nine","十":"ten",
-  "百":"hundred","千":"thousand","半":"half","零":"zero","上午":"morning","下午":"afternoon","晚上":"evening","中午":"noon",
-  "早上":"morning","白天":"daytime","今天":"today","明天":"tomorrow","昨天":"yesterday","今年":"this year","明年":"next year","去年":"last year",
-  "星期":"week","星期日":"Sunday","星期天":"Sunday","元":"yuan","块":"yuan","岁":"years old","年":"year","月":"month","天":"days",
-  "小时":"hour","分钟":"minutes","分":"minutes","点":"o'clock","号":"day","日":"day","个":"piece","本":"volume","件":"piece","口":"member","只":"little",
-  "爱":"to love","吃":"to eat","喝":"to drink","买":"to buy","卖":"to sell","看":"to look","读书":"reading","学习":"studying",
-  "工作":"working","睡觉":"to sleep","起床":"get up","坐":"sit","写":"write","读":"read","唱":"sing","听":"listen",
-  "打电话":"making a phone call","做饭":"cooking","上班":"to work","下班":"get off work","上课":"attend class","下课":"finish class",
-  "看病":"to see a doctor","生病":"got sick","下雨":"raining","下雪":"snowing","说话":"talking","认识":"know","知道":"know",
-  "觉得":"feel","看见":"saw","听见":"heard","找":"looking for","开":"open","开车":"drive","去":"to go","来":"to come","回":"return","到":"arrived",
-  "大":"big","小":"small","多":"many","少":"few","好":"good","坏":"bad","热":"hot","冷":"cold","高兴":"happy","漂亮":"beautiful",
-  "好看":"good-looking","好吃":"delicious","好听":"pleasant","好玩儿":"fun","贵":"expensive","便宜":"cheap","新":"new","早":"early","晚":"late","忙":"busy",
-  "很":"very","非常":"extremely","太":"too","真":"really","有点儿":"a little","不":"not","没":"not","没有":"don't have","会":"can","能":"can","可以":"may","想":"want","要":"want",
-  "谁":"who","什么":"what","哪":"which","哪个":"which one","哪里":"where","哪儿":"where","哪些":"which ones","多少":"how much","几":"what",
-  "怎么":"how","怎么样":"how","这":"this","这个":"this one","这些":"these","那":"that","那个":"that one","那些":"those",
-  "的":"my","了":"already","吗":"question","呢":"and you","吧":"suggestion","也":"also","都":"all","还":"still","再":"again","和":"and","正在":"in the process of",
-  "谢谢":"thank you","不客气":"you're welcome","对不起":"sorry","没关系":"it's okay","你好":"hello","再见":"goodbye","请问":"excuse me","喂":"hello","请":"please",
-  "我的":"my","他的":"his","她的":"her"
-};
-
-const EXTRA_PINYIN_MAP = {
-  "我的":"wǒ de","他的":"tā de","她的":"tā de",
-  "喝茶":"hē chá","回家":"huí jiā","新衣服":"xīn yīfu","大衣服":"dà yīfu","小衣服":"xiǎo yīfu",
-  "十分":"shí fēn","二十分":"èrshí fēn","点半":"diǎn bàn","点十分":"diǎn shí fēn",
-  "病了":"bìng le","气":"qì","鸟":"niǎo","床":"chuáng","沙发":"shāfā","下雪":"xià xuě","刮风":"guā fēng",
-  "风":"fēng","角":"jiǎo","条":"tiáo","位":"wèi","跑":"pǎo","走":"zǒu","用":"yòng","记得":"jìde",
-  "鞋":"xié","跟":"gēn","别":"bié","需要":"xūyào","关":"guān","累":"lèi","坏":"huài",
-  "北京":"Běijīng","上海":"Shànghǎi","哪国人":"nǎ guó rén","什么时候":"shénme shíhou","坐车":"zuòchē",
-  "好不好":"hǎo bu hǎo","热不热":"rè bu rè","里边":"lǐbian","很多":"hěn duō","很忙":"hěn máng","在家":"zài jiā"
-};
-
 const CARD_BY_HANZI = {};
 const CARDS = RAW_CARDS.map(r => {
   const obj = {
@@ -666,20 +570,6 @@ const CARDS = RAW_CARDS.map(r => {
   return obj;
 });
 
-function getWordPinyin(hanzi) {
-  if (EXTRA_PINYIN_MAP[hanzi]) return EXTRA_PINYIN_MAP[hanzi];
-  if (CARD_BY_HANZI[hanzi]) return CARD_BY_HANZI[hanzi].word_pinyin;
-  return hanzi;
-}
-function getWordEnglish(hanzi) {
-  if (SLOT_EN_MAP[hanzi]) return SLOT_EN_MAP[hanzi];
-  if (CARD_BY_HANZI[hanzi]) return CARD_BY_HANZI[hanzi].word_english.split(/[;,]/)[0].trim();
-  return hanzi;
-}
-function capitalize(str) {
-  if (!str) return str;
-  return str.charAt(0).toUpperCase() + str.slice(1);
-}
 function resolveCardSentence(card) {
   const source = OFFICIAL_WORDLIST_EXAMPLES[card.word_hanzi];
   if (!source) return { hanzi:"", pinyin:"", english:"", highlight:"", slot:card.word_hanzi, source:null };
@@ -919,7 +809,9 @@ function renderCard(keepFlipped = false) {
   document.getElementById("backPos").textContent = card.pos;
   document.getElementById("backEnglish").textContent = card.word_english;
   document.getElementById("backSentencePinyin").textContent = resolved.pinyin;
-  document.getElementById("backSentenceHanzi").textContent = resolved.hanzi || "";
+  document.getElementById("backSentenceHanzi").innerHTML = resolved.hanzi
+    ? highlightedHanziHTML(resolved.hanzi, resolved.highlight)
+    : "";
   document.getElementById("backSentenceEnglish").textContent = resolved.english;
   document.getElementById("btnPlaySentence").disabled = !resolved.source;
 }
@@ -1189,51 +1081,6 @@ document.getElementById("btnSpeed08").onclick = () => {
 };
 
 // ============================================================
-// 7. TAB 3: SENTENCE MATRIX WITH REVIEWED EXAMPLES
-// ============================================================
-// Ensure extra position phrases resolve pinyin & English
-Object.assign(EXTRA_PINYIN_MAP, {
-  "桌子上":"zhuōzi shàng","椅子上":"yǐzi shàng","房间里":"fángjiān lǐ","家里":"jiā lǐ","前边":"qiánbiān","后边":"hòubiān"
-});
-Object.assign(SLOT_EN_MAP, {
-  "桌子上":"on the table","椅子上":"on the chair","房间里":"in the room","家里":"at home","前边":"in front","后边":"behind"
-});
-
-let activeMatrixExampleIndex = -1;
-let matrixSpeechSpeed = 0.8;
-
-function renderMatrix() {
-  const available = CARDS.filter(card => OFFICIAL_WORDLIST_EXAMPLES[card.word_hanzi]);
-  if (activeMatrixExampleIndex < 0 || activeMatrixExampleIndex >= available.length) activeMatrixExampleIndex = 0;
-  const card = available[activeMatrixExampleIndex];
-  const example = OFFICIAL_WORDLIST_EXAMPLES[card.word_hanzi];
-  const slotsEl = document.getElementById("matrixSlots");
-  slotsEl.textContent = `${card.word_hanzi} · ${card.word_pinyin} · ${card.word_english}`;
-  document.getElementById("matrixPinyin").textContent = example.pinyin;
-  document.getElementById("matrixHanzi").textContent = example.hanzi;
-  document.getElementById("matrixEnglish").textContent = example.english;
-}
-
-document.getElementById("btnMatrixSpeak").onclick = () => {
-  speakText(document.getElementById("matrixHanzi").textContent, "zh-CN", matrixSpeechSpeed);
-};
-document.getElementById("btnMatrixSpeed05").onclick = () => {
-  matrixSpeechSpeed = 0.5;
-  document.getElementById("btnMatrixSpeed05").classList.add("active");
-  document.getElementById("btnMatrixSpeed08").classList.remove("active");
-};
-document.getElementById("btnMatrixSpeed08").onclick = () => {
-  matrixSpeechSpeed = 0.8;
-  document.getElementById("btnMatrixSpeed08").classList.add("active");
-  document.getElementById("btnMatrixSpeed05").classList.remove("active");
-};
-document.getElementById("btnMatrixRandom").onclick = () => {
-  const count = CARDS.filter(card => OFFICIAL_WORDLIST_EXAMPLES[card.word_hanzi]).length;
-  activeMatrixExampleIndex = (activeMatrixExampleIndex + 1) % count;
-  renderMatrix();
-};
-
-// ============================================================
 // 8. EXAM PRACTICE QUESTION BANKS (built around RAW_CARDS + photo files)
 // ============================================================
 // Exam questions are loaded from the transcribed past papers.
@@ -1246,10 +1093,15 @@ function cardPhotoCandidates(cardOrId) {
   return stems.flatMap(stem => extensions.map(ext => `assets/photos/${stem}.${ext}`));
 }
 function photoCandidatesFromPath(path) {
+  if(String(path).startsWith("assets/photos/question-images/")) {
+    const base=String(path).replace(/\.(?:png|jpe?g|webp)$/i,"");
+    return ["png","jpg","jpeg","webp"].map(ext=>`${base}.${ext}`);
+  }
   const match = String(path).match(/(?:^|\/)(\d+)\.[^/]+$/);
   return match ? cardPhotoCandidates(Number(match[1])) : [path];
 }
 function photoMissingLabel(path) {
+  if(String(path).startsWith("assets/photos/question-images/")) return `${String(path).replace(/\.(?:png|jpe?g|webp)$/i,"")} (PNG/JPG/WebP)`;
   const match = String(path).match(/(?:^|\/)(\d+)\.[^/]+$/);
   return match ? `assets/photos/${Number(match[1])} (any supported image extension)` : path;
 }
@@ -1266,25 +1118,92 @@ function loadPhotoWithFallback(img, candidates, onLoad, onMissing) {
 function photoPathForCard(card) { return cardPhotoCandidates(card)[0]; }
 const PAST_LISTENING_ANSWER_KEY = ["狗","7 年","桌子上","明天","20 岁","18 块","饭店","打电话","星期日","坐飞机","我的","星期五","50","杯子","很漂亮"];
 PAST_PAPER_BANK.listening.forEach((item,index) => { item.answer=PAST_LISTENING_ANSWER_KEY[index]; });
-function makePracticeQuestion(family, part, index = 0) {
-  let pool;
-  if (family === "listening" && Number(part) < 4) pool = PAST_PAPER_BANK.listeningTranscript.filter(item=>item.part===Number(part));
-  else if (family === "listening" && Number(part) === 4) pool = PAST_PAPER_BANK.listening;
-  else if (family === "reading" && Number(part) === 3) pool = PAST_PAPER_BANK.readingQA;
-  else if (family === "reading" && Number(part) === 4) pool = PAST_PAPER_BANK.cloze;
-  else throw new Error("No transcribed past-paper items are available for this part.");
-  const item = pool[index % pool.length];
+const VISUAL_PHOTO_POOL = CARDS.filter(card => card.id <= 150 && card.id !== 147);
+const PAPER_INDEX = Object.fromEntries(VISUAL_PAPER_BANK.papers.map((paper,index)=>[paper,index]));
+function shuffled(list) {
+  const copy=[...list];
+  for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
+  return copy;
+}
+function paperPhoto(family,paper,part,questionIndex,label) {
+  const paperIndex=PAPER_INDEX[paper];
+  const number=family==="listening"?paperIndex*15+(part-1)*5+questionIndex+1:
+    Number(part)===1?paperIndex*5+questionIndex+1:16+paperIndex*6+questionIndex;
+  return {key:`${family}-${paper}-${part}-${questionIndex+1}`,photoSrc:`assets/photos/question-images/${family}/${number}.png`,label};
+}
+function imageOption(card) {
+  if(card.photoSrc)return {key:card.key,src:card.photoSrc,label:card.label};
+  return {key:String(card.id),src:photoPathForCard(card),label:card.word_hanzi};
+}
+function randomImageChoices(correctCards,count,extra=0) {
+  const unique=[...new Map(correctCards.filter(Boolean).map(card=>[card.key||card.id,card])).values()];
+  const excluded=new Set(unique.map(card=>card.id).filter(id=>id!==undefined));
+  const pool=shuffled(VISUAL_PHOTO_POOL.filter(card=>!excluded.has(card.id)));
+  const needed=Math.max(extra,count-unique.length);
+  return shuffled([...unique,...pool.slice(0,needed)]).slice(0,count).map(imageOption);
+}
+function paperItems(family,part,paper) {
+  const p=String(part),keys=VISUAL_PAPER_BANK.answerKeys[paper];
+  if(family==="listening"&&p<="3"){
+    return PAST_PAPER_BANK.listeningTranscript.filter(item=>item.paper===paper&&item.part===Number(part)).map((item,i)=>({
+      ...item,choices:undefined,kind:p==="1"?"tf-photo":"visual-choice",imageWord:item.exampleWord,photoTarget:paperPhoto("listening",paper,Number(part),i,item.exampleWord),
+      answer:p==="1"?keys.listening1[i]:null,printedAnswer:p==="2"?keys.listening2[i]:keys.listening3[i]
+    }));
+  }
+  if(family==="listening"&&p==="4") return PAST_PAPER_BANK.listening.filter(item=>item.paper===paper);
+  if(family==="reading"&&p==="1") return VISUAL_PAPER_BANK.readingWords[paper].map((word,i)=>({
+    paper,number:21+i,part:1,kind:"tf-photo",prompt:word,imageWord:word,photoTarget:paperPhoto("reading",paper,1,i,word),answer:keys.reading1[i],source:`${paper} Reading Q${21+i}`
+  }));
+  if(family==="reading"&&p==="2") return VISUAL_PAPER_BANK.readingSentences[paper].map((item,i)=>({
+    paper,number:26+i,part:2,kind:"visual-choice",prompt:item.prompt,imageWord:item.imageWord,photoTarget:paperPhoto("reading",paper,2,i+1,item.imageWord),printedAnswer:keys.reading2[i],source:`${paper} Reading Q${26+i}`
+  }));
+  if(family==="reading"&&p==="3") return PAST_PAPER_BANK.readingQA.filter(item=>item.paper===paper);
+  if(family==="reading"&&p==="4") return PAST_PAPER_BANK.cloze.filter(item=>item.paper===paper);
+  throw new Error("No past-paper items are available for this section.");
+}
+function addQuestionPinyin(item,family) {
+  const pinyin=QUESTION_PINYIN_BANK[item.paper]?.[family]?.[item.number];
   return {
     ...item,
-    choices:item.choices.map(text=>({text})),
-    cardId:CARD_BY_HANZI[item.exampleWord]?.id || null
+    pinyin:pinyin?.prompt || item.pinyin || "",
+    choices:Array.isArray(item.choices)?item.choices.map((choice,index)=>({
+      text:typeof choice==="string"?choice:choice.text,
+      pinyin:pinyin?.choices?.[index] || (typeof choice==="string"?"":choice.pinyin || "")
+    })):item.choices
   };
 }
+function preparePaperSection(family,part,paper) {
+  const items=paperItems(family,part,paper).map(item=>addQuestionPinyin(item,family));
+  if(family==="listening"&&Number(part)===3){
+    const correct=items.map(item=>item.photoTarget);
+    const images=randomImageChoices(correct,6,1);
+    return items.map(item=>({...item,images,answer:item.photoTarget.key}));
+  }
+  if(family==="reading"&&Number(part)===2){
+    const example=paperPhoto("reading",paper,2,0,"书");
+    const correct=[example,...items.map(item=>item.photoTarget)];
+    const images=randomImageChoices(correct,6,0);
+    return items.map(item=>({...item,images,answer:item.photoTarget.key}));
+  }
+  return items.map(item=>{
+    if(item.kind==="visual-choice"){
+      const correct=item.photoTarget;
+      return {...item,images:randomImageChoices([correct],3,2),answer:correct.key};
+    }
+    if(item.kind==="tf-photo"){
+      const shown=item.answer==="true"?item.photoTarget:shuffled(VISUAL_PHOTO_POOL)[0];
+      return {...item,image:shown?imageOption(shown):null};
+    }
+    return {...item};
+  });
+}
+function randomPaper(){return VISUAL_PAPER_BANK.papers[Math.floor(Math.random()*VISUAL_PAPER_BANK.papers.length)];}
 
 function renderExamQuestion(target, question, onAnswer, selected = null) {
   target.innerHTML = "";
-  if (question.pinyin) { const p=document.createElement("div");p.className="exam-pinyin";p.textContent=question.pinyin;target.appendChild(p); }
-  const prompt = document.createElement("div"); prompt.className="exam-prompt"; prompt.textContent=question.prompt || ""; target.appendChild(prompt);
+  const hideListeningStem=Number(question.part)===4&&Array.isArray(question.audio);
+  if (question.pinyin && !hideListeningStem) { const p=document.createElement("div");p.className="exam-pinyin";p.textContent=question.pinyin;target.appendChild(p); }
+  if(!hideListeningStem){const prompt = document.createElement("div"); prompt.className="exam-prompt"; prompt.textContent=question.prompt || ""; target.appendChild(prompt);}
   if (question.kind === "transcript") {
     const transcript = document.createElement("details");
     const summary = document.createElement("summary");
@@ -1311,8 +1230,8 @@ function renderExamQuestion(target, question, onAnswer, selected = null) {
     target.appendChild(grid);
   }
   if (question.choices) {
-    const grid=document.createElement("div");grid.className="exam-choice-grid";
-    question.choices.forEach(option=>{const btn=document.createElement("button");btn.type="button";btn.className="exam-answer-choice";btn.innerHTML=`${option.pinyin?`<small>${escapeHtml(option.pinyin)}</small><br>`:""}<span class="hanzi-text">${escapeHtml(option.text)}</span>`;btn.disabled=selected!==null;const key=String(option.text);if(selected!==null&&key===String(question.answer))btn.classList.add("correct");else if(selected!==null&&key===String(selected))btn.classList.add("incorrect");btn.onclick=()=>onAnswer(key);grid.appendChild(btn);});target.appendChild(grid);
+    const grid=document.createElement("div");grid.className=`exam-choice-grid${Number(question.part)===4&&Array.isArray(question.audio)?" three-across":""}`;
+    question.choices.forEach(option=>{const btn=document.createElement("button");btn.type="button";btn.className="exam-answer-choice";btn.innerHTML=`${option.pinyin?`<span class="exam-option-pinyin">${escapeHtml(option.pinyin)}</span>`:""}<span class="hanzi-text">${escapeHtml(option.text)}</span>`;btn.disabled=selected!==null;const key=String(option.text);if(selected!==null&&key===String(question.answer))btn.classList.add("correct");else if(selected!==null&&key===String(selected))btn.classList.add("incorrect");btn.onclick=()=>onAnswer(key);grid.appendChild(btn);});target.appendChild(grid);
   }
   if (question.kind==="tf-photo" || question.kind==="reading-check") {
     const grid=document.createElement("div");grid.className="exam-choice-grid";
@@ -1328,15 +1247,15 @@ async function playExamAudio(question) {
   }
 }
 
-const practice = { listening:{part:4,index:0,items:[]}, reading:{part:3,index:0,items:[]} };
-function practiceSet(family,part,reset=false) {
-  const state=practice[family];state.part=Number(part);state.index=0;state.items=[];
+const practice = { listening:{part:1,index:0,items:[],paper:null}, reading:{part:1,index:0,items:[],paper:null} };
+function practiceSet(family,part) {
+  const state=practice[family];state.part=Number(part);state.index=0;state.paper=randomPaper();
+  state.items=preparePaperSection(family,state.part,state.paper);
   drawPracticeQuestion(family);
 }
 function drawPracticeQuestion(family) {
   const state=practice[family];
-  const itemKey=`${state.part}:${state.index}`;
-  if(!state.items[state.index])state.items[state.index]=makePracticeQuestion(family,state.part,state.index);
+  if(state.index>=state.items.length){state.paper=randomPaper();state.index=0;state.items=preparePaperSection(family,state.part,state.paper);}
   const q=state.items[state.index],target=document.getElementById(family==="listening"?"listeningQuestion":"readingQuestion");
   document.getElementById(family==="listening"?"listeningCounter":"readingCounter").textContent="";
   renderExamQuestion(target,q,answer=>renderExamQuestion(target,q,()=>{},answer));
@@ -1346,25 +1265,22 @@ document.getElementById("readingPartSelect").onchange=e=>practiceSet("reading",e
 document.getElementById("btnListeningPlay").onclick=()=>playExamAudio(practice.listening.items[practice.listening.index]);
 document.getElementById("btnListeningNext").onclick=()=>{practice.listening.index++;drawPracticeQuestion("listening");};
 document.getElementById("btnReadingNext").onclick=()=>{practice.reading.index++;drawPracticeQuestion("reading");};
-practiceSet("listening",4);practiceSet("reading",3);
+practiceSet("listening",1);practiceSet("reading",1);
 
 // ============================================================
 // 9. SOURCE-ONLY PAST-PAPER REVIEW SET
 // ============================================================
-const PAST_REVIEW_LISTENING_COUNT = PAST_PAPER_BANK.listening.length;
-const PAST_REVIEW_TOTAL = PAST_REVIEW_LISTENING_COUNT + PAST_PAPER_BANK.readingQA.length + PAST_PAPER_BANK.cloze.length;
-let mock = { active:false, stage:"idle", questions:[], index:0, answers:[], seconds:2400, timer:null, transferSeconds:180 };
-let transferTimer = null;
-function makeMockSet(family) {
-  const parts = family === "listening" ? [4] : [3,4];
-  return parts.flatMap(part => {
-    const pool = family === "listening" ? PAST_PAPER_BANK.listening : (part === 3 ? PAST_PAPER_BANK.readingQA : PAST_PAPER_BANK.cloze);
-    return pool.map((item,index)=>({...makePracticeQuestion(family,part,index),family,part}));
-  });
+const PAST_REVIEW_LISTENING_COUNT = 20;
+const PAST_REVIEW_TOTAL = 40;
+let mock = { active:false, stage:"idle", paper:null, questions:[], index:0, answers:[], seconds:2400, timer:null };
+function makeMockSet(paper) {
+  const sections=[];
+  for(let part=1;part<=4;part++)sections.push(...preparePaperSection("listening",part,paper).map(q=>({...q,family:"listening",part})));
+  for(let part=1;part<=4;part++)sections.push(...preparePaperSection("reading",part,paper).map(q=>({...q,family:"reading",part})));
+  return sections;
 }
 function displayMockQuestion() {
   if(!mock.active)return;
-  if(mock.stage==="listening"&&mock.index>=PAST_REVIEW_LISTENING_COUNT){startTransferPeriod();return;}
   if(mock.index>=PAST_REVIEW_TOTAL){finishMock();return;}
   const q=mock.questions[mock.index],host=document.getElementById("mockContent");
   mock.stage=mock.index<PAST_REVIEW_LISTENING_COUNT?"listening":"reading";
@@ -1379,46 +1295,27 @@ function displayMockQuestion() {
   },mock.answers[mock.index]??null);
   if(q.family==="listening"){const play=document.createElement("button");play.type="button";play.className="btn";play.textContent="🔊 Play audio twice";play.onclick=()=>playExamAudio(q);host.appendChild(play);}
   const controls=document.createElement("div");controls.className="exam-controls";
-  const prev=document.createElement("button");prev.type="button";prev.className="btn";prev.textContent="← Previous";prev.disabled=mock.index===0||mock.index===PAST_REVIEW_LISTENING_COUNT;prev.onclick=()=>{mock.index--;displayMockQuestion();};
+  const prev=document.createElement("button");prev.type="button";prev.className="btn";prev.textContent="← Previous";prev.disabled=mock.index===0;prev.onclick=()=>{mock.index--;displayMockQuestion();};
   const next=document.createElement("button");next.type="button";next.className="btn btn-primary";next.textContent=mock.index===PAST_REVIEW_TOTAL-1?"Finish review":"Next →";next.onclick=()=>{if(mock.index<PAST_REVIEW_TOTAL-1){mock.index++;displayMockQuestion();}else finishMock();};
   controls.append(prev,next);host.appendChild(controls);
   if(q.family==="listening"&&mock.answers[mock.index]===undefined)playExamAudio(q);
 }
-function startTransferPeriod(){
-  mock.stage="transfer";mock.transferSeconds=180;
-  const host=document.getElementById("mockContent");host.innerHTML=`<div class="exam-transfer"><h3>Listening answer transfer</h3><p>Use this 3-minute pause to review the 15 transcribed Listening Part 4 items.</p><div class="exam-timer" id="transferTimer">03:00</div><div class="exam-report-grid" id="transferAnswers"></div></div>`;
-  const grid=document.getElementById("transferAnswers");
-  for(let i=0;i<PAST_REVIEW_LISTENING_COUNT;i++){
-    const answer=mock.answers[i];
-    const cell=document.createElement("div");cell.textContent=`${i+1}. ${answer===undefined?"—":String(answer)}`;grid.appendChild(cell);
-  }
-  document.getElementById("mockInstructions").textContent="Transfer time · Reading starts automatically when the 3-minute timer ends.";
-  transferTimer=setInterval(()=>{
-    mock.transferSeconds--;
-    const el=document.getElementById("transferTimer");if(el)el.textContent=`${String(Math.floor(mock.transferSeconds/60)).padStart(2,"0")}:${String(mock.transferSeconds%60).padStart(2,"0")}`;
-    if(mock.transferSeconds<=0){clearInterval(transferTimer);transferTimer=null;mock.stage="reading";mock.index=PAST_REVIEW_LISTENING_COUNT;displayMockQuestion();}
-  },1000);
-}
 function finishMock(){
   if(mock.timer){clearInterval(mock.timer);mock.timer=null;}
-  if(transferTimer){clearInterval(transferTimer);transferTimer=null;}
   stopSpeech();
   mock.active=false;mock.stage="done";
   const score=mock.questions.reduce((n,q,i)=>n+(String(mock.answers[i])===String(q.answer)?1:0),0);
-  const groups=[
-    ["Listening Part 4",0,PAST_REVIEW_LISTENING_COUNT],
-    ["Reading Part 3",PAST_REVIEW_LISTENING_COUNT,PAST_REVIEW_LISTENING_COUNT+PAST_PAPER_BANK.readingQA.length],
-    ["Reading Part 4",PAST_REVIEW_LISTENING_COUNT+PAST_PAPER_BANK.readingQA.length,PAST_REVIEW_TOTAL]
-  ].map(([label,start,end])=>{const correct=mock.questions.slice(start,end).reduce((n,q,j)=>n+(String(mock.answers[start+j])===String(q.answer)?1:0),0);return `<div>${label}: <b>${correct}/${end-start}</b></div>`;}).join("");
-  document.getElementById("mockInstructions").textContent="Past-paper review complete.";
+  const groups=["Listening Part 1","Listening Part 2","Listening Part 3","Listening Part 4","Reading Part 1","Reading Part 2","Reading Part 3","Reading Part 4"]
+    .map((label,index)=>{const family=index<4?"listening":"reading",part=index%4+1,items=mock.questions.map((q,i)=>({q,i})).filter(({q})=>q.family===family&&q.part===part);const correct=items.reduce((n,{q,i})=>n+(String(mock.answers[i])===String(q.answer)?1:0),0);return `<div>${label}: <b>${correct}/${items.length}</b></div>`;}).join("");
+  document.getElementById("mockInstructions").textContent="";
   document.getElementById("mockContent").innerHTML=`<div class="exam-report"><h3>Score: ${score}/${PAST_REVIEW_TOTAL} (${Math.round(score/PAST_REVIEW_TOTAL*100)}%)</h3><h4>Results by section</h4><div class="exam-report-grid">${groups}</div></div><button class="btn btn-primary" id="btnRestartMock">Restart past-paper review</button>`;
   document.getElementById("btnRestartMock").onclick=startMock;
   document.getElementById("mockTimer").textContent=`${String(Math.floor(mock.seconds/60)).padStart(2,"0")}:${String(mock.seconds%60).padStart(2,"0")}`;
 }
 function startMock(){
   if(mock.timer)clearInterval(mock.timer);
-  if(transferTimer){clearInterval(transferTimer);transferTimer=null;}
-  mock={active:true,stage:"listening",questions:[...makeMockSet("listening"),...makeMockSet("reading")],index:0,answers:[],seconds:2400,timer:null,transferSeconds:180};
+  mock={active:true,stage:"listening",paper:randomPaper(),questions:[],index:0,answers:[],seconds:2400,timer:null};
+  mock.questions=makeMockSet(mock.paper);
   document.getElementById("mockTimer").textContent="40:00";
   mock.timer=setInterval(()=>{mock.seconds--;document.getElementById("mockTimer").textContent=`${String(Math.floor(mock.seconds/60)).padStart(2,"0")}:${String(mock.seconds%60).padStart(2,"0")}`;if(mock.seconds<=0)finishMock();},1000);
   displayMockQuestion();
@@ -1524,7 +1421,6 @@ document.getElementById("btnCloseSettings").onclick = () => {
 buildClusterBar();
 renderCard(false);
 renderCommuteCard();
-renderMatrix();
 </script>
 </body>
 </html>
