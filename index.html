@@ -144,6 +144,7 @@
     .front-hint {
       text-align: center; padding: 10px 0 6px;
     }
+    .front-pinyin { font-size: 1.35rem; line-height: 1.4; font-weight: 700; margin-bottom: 4px; }
     .front-hanzi-teaser { font-size: 6rem; font-weight: 400; line-height: 1.2; margin-bottom: 6px; font-family: var(--hanzi-font); }
     .audio-row {
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0;
@@ -382,6 +383,7 @@
 
         <div class="card-body">
           <div class="front-only front-hint">
+            <div class="front-pinyin" id="frontPinyin"></div>
             <div class="front-hanzi-teaser" id="frontHanzi"></div>
           </div>
 
@@ -535,6 +537,7 @@
 
 <script src="raw_cards.js"></script>
 <script src="official_wordlist_examples.js"></script>
+<script src="flashcard_sentence_pinyin.js"></script>
 <script src="past_paper_bank.js"></script>
 <script src="visual_paper_bank.js"></script>
 <script src="question_pinyin_bank.js"></script>
@@ -578,7 +581,7 @@ function resolveCardSentence(card) {
   if (!source) return { hanzi:"", pinyin:"", english:"", highlight:"", slot:card.word_hanzi, source:null };
   return {
     hanzi: source.hanzi,
-    pinyin: source.pinyin,
+    pinyin: source.pinyin || FLASHCARD_SENTENCE_PINYIN[card.word_hanzi] || "",
     english: source.english,
     highlight: source.word,
     slot: source.word,
@@ -862,6 +865,7 @@ function renderCard(keepFlipped = false) {
   );
 
   // Front
+  document.getElementById("frontPinyin").innerHTML = colorizePinyinHTML(card.word_pinyin);
   document.getElementById("frontHanzi").textContent = card.word_hanzi;
 
   // Back
