@@ -436,7 +436,8 @@
 
         <div class="commute-display">
           <div class="commute-hanzi" id="commuteHanzi">爱</div>
-          <div id="commutePinyin" style="font-weight:700;margin-top:4px;"></div>
+          <div id="commutePinyin" style="font-weight:700;margin-top:12px;"></div>
+          <div class="sentence-pinyin" id="commuteSentencePinyin"></div>
           <div class="commute-sentence" id="commuteSentence"></div>
           <div id="commuteEnglish" hidden aria-live="polite"></div>
           <div class="commute-quiz" id="commuteQuiz" hidden>
@@ -541,6 +542,7 @@
 <script src="past_paper_bank.js"></script>
 <script src="visual_paper_bank.js"></script>
 <script src="question_pinyin_bank.js"></script>
+<script src="listening_transcript_pinyin.js"></script>
 <script>
 // ============================================================
 // 1. CLUSTER METADATA & EXACT 300-WORD HSK 1 DATABASE
@@ -962,7 +964,7 @@ document.getElementById("searchInput").addEventListener("input", e => {
 // ============================================================
 // 6. TAB 2: COMMUTE AUDIO LOOP PLAYER
 // ============================================================
-let commuteList = [...CARDS];
+let commuteList = shuffled([...CARDS]);
 let commuteIdx = 0;
 let commuteAudioRunning = false;
 let commuteSpeed = 0.8;
@@ -1028,7 +1030,12 @@ function renderCommuteCard() {
   document.getElementById("commuteTrackInfo").textContent = `Item ${commuteIdx + 1} of ${commuteList.length} (#${c.id})`;
   document.getElementById("commuteHanzi").textContent = c.word_hanzi;
   document.getElementById("commutePinyin").innerHTML = colorizePinyinHTML(c.word_pinyin);
-  document.getElementById("commuteSentence").innerHTML = highlightedHanziHTML(example.hanzi.replace(/。/g, ""), example.highlight);
+  const sentencePinyin = document.getElementById("commuteSentencePinyin");
+  const sentence = document.getElementById("commuteSentence");
+  sentencePinyin.textContent = example.pinyin;
+  sentencePinyin.hidden = !example.hanzi;
+  sentence.hidden = !example.hanzi;
+  sentence.innerHTML = highlightedHanziHTML(example.hanzi.replace(/。/g, ""), example.highlight);
   document.getElementById("commuteQuiz").hidden = true;
   document.getElementById("commuteChoices").innerHTML = "";
   document.getElementById("commuteFeedback").textContent = "";
@@ -1091,6 +1098,11 @@ function advanceCommuteCard() {
   if (commuteIdx + 1 < commuteList.length) {
     commuteIdx++;
   } else if (document.getElementById("chkLoopCluster").checked) {
+    const previousCard = commuteList[commuteList.length - 1];
+    commuteList = shuffled(cardsForCluster(document.getElementById("commuteClusterSelect").value));
+    if (commuteList.length > 1 && commuteList[0].id === previousCard?.id) {
+      [commuteList[0], commuteList[1]] = [commuteList[1], commuteList[0]];
+    }
     commuteIdx = 0;
   } else {
     document.getElementById("btnCommutePlayPause").textContent = "✓ Complete";
@@ -1137,10 +1149,10 @@ document.getElementById("commuteClusterSelect").onchange = e => {
   const val = e.target.value;
   const wasSpeaking = commuteAudioRunning;
   cancelCommuteAudio();
-  commuteList = cardsForCluster(val);
+  commuteList = shuffled(cardsForCluster(val));
   if (!commuteList.length) {
     e.target.value = "all";
-    commuteList = [...CARDS];
+    commuteList = shuffled([...CARDS]);
   }
   commuteIdx = 0;
   renderCommuteCard();
@@ -1286,10 +1298,17 @@ function renderExamQuestion(target, question, onAnswer, selected = null) {
     const transcript = document.createElement("details");
     const summary = document.createElement("summary");
     summary.textContent = "Reveal the transcribed audio";
-    const text = document.createElement("p");
-    text.className = "hanzi-text";
-    text.textContent = (question.audio || []).join("\n");
-    transcript.append(summary,text);
+    transcript.appendChild(summary);
+    const transcriptPinyin = LISTENING_TRANSCRIPT_PINYIN[question.paper]?.[question.number] || [];
+    (question.audio || []).forEach((line,index)=>{
+      const pinyin = document.createElement("div");
+      pinyin.className = "exam-pinyin";
+      pinyin.textContent = transcriptPinyin[index] || "";
+      const text = document.createElement("p");
+      text.className = "hanzi-text";
+      text.textContent = line;
+      transcript.append(pinyin,text);
+    });
     target.appendChild(transcript);
   }
   const addPhoto = (parent, photo, label, button = false, key = null) => {
