@@ -15,7 +15,7 @@ const VISUAL_PAPER_BANK = {
       listening2: ["B", "A", "C", "A", "B"],
       listening3: ["E", "F", "D", "B", "A"],
       reading1: ["false", "true", "false", "true", "true"],
-      reading2: ["A", "B", "F", "C", "D"]
+      reading2: ["A", "B", "C", "D", "F"]
     },
     H10901: {
       listening1: ["true", "false", "false", "false", "true"],

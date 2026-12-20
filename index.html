@@ -457,11 +457,6 @@
           <label style="display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;">
             <input type="checkbox" id="chkLoopCluster" checked /> Loop Current Cluster
           </label>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <span style="font-weight:600;">Speed:</span>
-            <button class="pill" id="btnSpeed05">0.5x</button>
-            <button class="pill active" id="btnSpeed08">0.8x</button>
-          </div>
         </div>
       </div>
     </section>
@@ -655,7 +650,7 @@ function stopSpeech() {
     resolve();
   }
 }
-async function speakText(text, lang = "zh-CN", rate = 0.9) {
+async function speakText(text, lang = "zh-CN", rate = 0.65) {
   const ttsKey = localStorage.getItem("hsk1_tts_key") || "";
   if (ttsKey) {
     try {
@@ -887,12 +882,12 @@ function renderCard(keepFlipped = false) {
 // Flashcard controls
 document.getElementById("btnPlayWord").onclick = () => {
   const c = getCurrentCard();
-  speakText(c.word_hanzi, "zh-CN", 0.9);
+  speakText(c.word_hanzi, "zh-CN", 0.65);
 };
 document.getElementById("btnPlaySentence").onclick = () => {
   const c = getCurrentCard();
   const res = resolveCardSentence(c);
-  if (res.hanzi) speakText(res.hanzi, "zh-CN", 0.85);
+  if (res.hanzi) speakText(res.hanzi, "zh-CN", 0.65);
 };
 document.getElementById("btnFlipToggle").onclick = () => {
   document.getElementById("flashcard").classList.toggle("flipped");
@@ -968,7 +963,7 @@ document.getElementById("searchInput").addEventListener("input", e => {
 let commuteList = shuffled([...CARDS]);
 let commuteIdx = 0;
 let commuteAudioRunning = false;
-let commuteSpeed = 0.8;
+let commuteSpeed = 0.65;
 let commuteRunToken = 0;
 let commuteQuestion = null;
 
@@ -1159,16 +1154,6 @@ document.getElementById("commuteClusterSelect").onchange = e => {
   renderCommuteCard();
   if (wasSpeaking) playCommutePrompt();
 };
-document.getElementById("btnSpeed05").onclick = () => {
-  commuteSpeed = 0.5;
-  document.getElementById("btnSpeed05").classList.add("active");
-  document.getElementById("btnSpeed08").classList.remove("active");
-};
-document.getElementById("btnSpeed08").onclick = () => {
-  commuteSpeed = 0.8;
-  document.getElementById("btnSpeed08").classList.add("active");
-  document.getElementById("btnSpeed05").classList.remove("active");
-};
 
 // ============================================================
 // 8. EXAM PRACTICE QUESTION BANKS (built around RAW_CARDS + photo files)
@@ -1341,7 +1326,7 @@ function renderExamQuestion(target, question, onAnswer, selected = null) {
 
 async function playExamAudio(question) {
   for(let repeat=0;repeat<2;repeat++) {
-    for(const line of question.audio || []) { await speakText(line,"zh-CN",0.8); await new Promise(resolve=>setTimeout(resolve,180)); }
+    for(const line of question.audio || []) { await speakText(line,"zh-CN",0.65); await new Promise(resolve=>setTimeout(resolve,180)); }
     if(repeat===0) await new Promise(resolve=>setTimeout(resolve,500));
   }
 }

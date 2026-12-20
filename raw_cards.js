@@ -294,7 +294,7 @@ const RAW_CARDS = [
     "点",
     "diǎn",
     "classifier、(noun)",
-    "measure word for small round things; (point, dot)",
+    "o'clock (point, dot)",
     "3",
     "a person glancing at a watch reading nine o'clock while holding a coffee bag"
   ],
@@ -501,7 +501,7 @@ const RAW_CARDS = [
     "分钟",
     "fēnzhōng",
     "classifier",
-    "minute",
+    "minute - how long something lasts",
     "3",
     "a person walking along a tree-lined path checking a wristwatch"
   ],
@@ -933,7 +933,7 @@ const RAW_CARDS = [
     "口",
     "kǒu",
     "noun、classifier",
-    "mouth; measure word for family members, bites",
+    "measure word for family members (bites, mouth)",
     "3",
     "a family of four smiling together on a living room sofa"
   ],
@@ -2616,7 +2616,7 @@ const RAW_CARDS = [
     "中午",
     "zhōngwǔ",
     "noun",
-    "noon",
+    "midday",
     "3",
     "coworkers sharing lunch together at a bright cafe table at midday"
   ],
