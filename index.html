@@ -65,6 +65,7 @@
     .brand { display: flex; flex-direction: column; }
     .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; }
     .brand span { font-size: 0.75rem; color: var(--text-muted); }
+    #headerProgress { font-size: 1rem; color: var(--text-muted); }
     .header-actions { display: flex; gap: 8px; align-items: center; }
     .icon-btn {
       min-height: 40px; min-width: 40px; padding: 0 12px;
@@ -292,6 +293,10 @@
     }
     .badge-status.mastered { background: #dcfce7; color: #166534; }
     .badge-status.familiar { background: #fef3c7; color: #92400e; }
+    .badge-status.improve { background: #fee2e2; color: #991b1b; }
+    [data-theme="dark"] .badge-status.mastered { background: #052e16; color: #86efac; }
+    [data-theme="dark"] .badge-status.familiar { background: #451a03; color: #fde68a; }
+    [data-theme="dark"] .badge-status.improve { background: #7f1d1d; color: #fecaca; }
     .settings-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; }
     .settings-field input {
       min-height: 40px; border-radius: 10px; border: 1px solid var(--border);
@@ -345,7 +350,7 @@
   <header>
     <div class="brand">
       <h1>HSK 1 Chinese Exam Prep</h1>
-      <span id="headerSubtitle">300 Words · Flashcards, Practice & Mock Exams</span>
+      <span id="headerProgress"></span>
     </div>
     <div class="header-actions">
       <button class="icon-btn" id="btnChecklist" title="300-Word Checklist">📋 300</button>
@@ -389,8 +394,8 @@
           </div>
 
           <div class="audio-row">
-            <button class="btn" id="btnPlayWord">🔊 Word (0.9x)</button>
-            <button class="btn" id="btnPlaySentence">🎧 Sentence (0.85x)</button>
+            <button class="btn" id="btnPlayWord">🔊 Word</button>
+            <button class="btn" id="btnPlaySentence">🎧 Sentence</button>
           </div>
 
           <div class="back-section">
@@ -500,11 +505,11 @@
   <div class="modal-backdrop" id="checklistModal">
     <div class="modal-sheet">
       <div class="modal-header">
-        <strong>300-Word HSK 1 Progress (<span id="chkSummary">New 300 · Familiar 0 · Mastered 0</span>)</strong>
+        <strong>300-Word HSK 1 Progress (<span id="chkSummary">New 300 · Familiar 0 · Mastered 0 · Improve 0</span>)</strong>
         <button class="icon-btn" id="btnCloseChecklist">✕</button>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;">
-        <small style="color:var(--text-muted);">Progress saves in this browser. Export a JSON file to move it; importing replaces this browser's progress.</small>
+        <small style="color:var(--text-muted);">Progress saves automatically in this browser as one JSON file. Improve marks words you chose wrongly in single-word quiz questions. Export to move it; importing replaces this browser's progress.</small>
         <div style="display:flex;gap:8px;">
           <button class="pill" id="btnExportProgress">Export progress</button>
           <button class="pill" id="btnImportProgress">Import progress</button>
@@ -707,59 +712,85 @@ async function speakText(text, lang = "zh-CN", rate = 0.65) {
 }
 
 // ============================================================
-// 5. FLASHCARD STATE, RETENTION (+3 RE-QUEUE), & RENDERING
+// 5. SINGLE JSON STATE (statuses + dates), FLASHCARDS & RENDERING
 // ============================================================
+// One JSON object is kept in this browser and is the same shape as the exported file.
+const STATE_KEY = "hsk1_state_v3";
+const LEGACY_PROGRESS_KEY = "hsk1_progress_v1";
+const LEGACY_STATUS_DATES_KEY = "hsk1_status_dates_v1";
+const FLASHCARD_STATUSES = ["new", "familiar", "mastered"];
+const validStatuses = new Set(["new", "familiar", "mastered", "improve"]);
+const REVIEW_INTERVAL_DAYS = 1;
 let activeCluster = "all";
 let deckQueue = [...CARDS];
 let deckPos = 0;
-const PROGRESS_KEY = "hsk1_progress_v1";
-const STATUS_DATES_KEY = "hsk1_status_dates_v1";
-const validStatuses = new Set(["new", "familiar", "mastered"]);
-let progress = loadProgress();
-let statusDates = loadStatusDates();
-const REVIEW_INTERVAL_DAYS = 1;
 
-function loadStatusDates() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(STATUS_DATES_KEY) || "{}");
-    if (!stored || typeof stored !== "object" || Array.isArray(stored)) return {};
-    return Object.fromEntries(Object.entries(stored).filter(([id, item]) =>
-      CARDS.some(card => String(card.id) === String(id)) && item &&
-      validStatuses.has(item.status) && Number.isFinite(Date.parse(item.savedAt))
-    ).map(([id, item]) => [Number(id), { status: item.status, savedAt: new Date(item.savedAt).toISOString() }]));
-  } catch { return {}; }
-}
-CARDS.forEach(card => {
-  if (getCardStatus(card.id) === "familiar" && statusDates[card.id]?.status !== "familiar") {
-    statusDates[card.id] = { status: "familiar", savedAt: new Date().toISOString() };
+// Normalises one saved status entry. "before" remembers the status an Improve word had.
+function normalizeEntry(item, fallbackDate) {
+  if (!item || !validStatuses.has(item.status)) return null;
+  const entry = {
+    status: item.status,
+    savedAt: Number.isFinite(Date.parse(item.savedAt)) ? new Date(item.savedAt).toISOString() : fallbackDate
+  };
+  if (item.before && FLASHCARD_STATUSES.includes(item.before.status) && Number.isFinite(Date.parse(item.before.savedAt))) {
+    entry.before = { status: item.before.status, savedAt: new Date(item.before.savedAt).toISOString() };
   }
-});
+  return entry;
+}
 
-function loadProgress() {
+function buildState(rawStatuses, rawDates, fallbackDate) {
+  const statuses = {};
+  const statusDates = {};
+  const knownIds = new Set(CARDS.map(card => card.id));
+  for (const [id, status] of Object.entries(rawStatuses || {})) {
+    const numericId = Number(id);
+    if (!knownIds.has(numericId) || !validStatuses.has(status)) continue;
+    statuses[numericId] = status;
+    const saved = rawDates?.[id];
+    statusDates[numericId] = normalizeEntry(saved?.status === status ? saved : { status }, fallbackDate);
+  }
+  return { statuses, statusDates };
+}
+
+function loadState() {
+  const now = new Date().toISOString();
   try {
-    const stored = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "null");
-    if (stored && typeof stored === "object" && !Array.isArray(stored)) {
-      return Object.fromEntries(Object.entries(stored).filter(([id, status]) =>
-        CARDS.some(card => String(card.id) === String(id)) && validStatuses.has(status)
-      ).map(([id, status]) => [Number(id), status]));
-    }
+    const saved = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
+    if (saved && typeof saved === "object") return buildState(saved.statuses, saved.statusDates, now);
   } catch (error) { console.warn("Could not read saved HSK progress", error); }
-  // Migrate progress saved by the earlier two-state version.
+  // Progress saved by the earlier version (two keys).
+  try {
+    const statuses = JSON.parse(localStorage.getItem(LEGACY_PROGRESS_KEY) || "null");
+    if (statuses && typeof statuses === "object") {
+      return buildState(statuses, JSON.parse(localStorage.getItem(LEGACY_STATUS_DATES_KEY) || "{}"), now);
+    }
+  } catch (error) {}
+  // Progress saved by the original two-state version.
   try {
     const mastered = new Set(JSON.parse(localStorage.getItem("hsk1_mastered") || "[]").map(Number));
     const familiar = new Set(JSON.parse(localStorage.getItem("hsk1_learning") || "[]").map(Number));
     const migrated = {};
     CARDS.forEach(card => { migrated[card.id] = mastered.has(card.id) ? "mastered" : familiar.has(card.id) ? "familiar" : "new"; });
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(migrated));
-    return migrated;
-  } catch (error) { return {}; }
+    return buildState(migrated, {}, now);
+  } catch (error) {
+    return buildState({}, {}, now);
+  }
 }
 
+const initialState = loadState();
+let progress = initialState.statuses;
+let statusDates = initialState.statusDates;
+
 function saveProgress() {
-  localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
-  localStorage.setItem(STATUS_DATES_KEY, JSON.stringify(statusDates));
+  localStorage.setItem(STATE_KEY, JSON.stringify({ format: "hsk1-progress", version: 3, statuses: progress, statusDates }));
 }
 function getCardStatus(id) { return progress[id] || "new"; }
+function setCardStatus(id, status, before = null) {
+  progress[id] = status;
+  const entry = { status, savedAt: new Date().toISOString() };
+  if (before) entry.before = before;
+  statusDates[id] = entry;
+}
 function dueForReviewCards() {
   const today = new Date();
   const todayKey = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
@@ -772,35 +803,69 @@ function dueForReviewCards() {
     return (todayKey - savedDayKey) / 86400000 >= REVIEW_INTERVAL_DAYS;
   });
 }
+function improveCards() {
+  return CARDS.filter(card => getCardStatus(card.id) === "improve");
+}
 function cardsForCluster(cluster) {
   if (cluster === "all") return [...CARDS];
   if (cluster === "due") return dueForReviewCards();
+  if (cluster === "improve") return improveCards();
   return CARDS.filter(card => card.cluster === cluster);
 }
+function clusterIsEmpty(value) {
+  if (value === "due") return dueForReviewCards().length === 0;
+  if (value === "improve") return improveCards().length === 0;
+  return false;
+}
 function progressCounts() {
-  return CARDS.reduce((counts, card) => { counts[getCardStatus(card.id)]++; return counts; }, { new: 0, familiar: 0, mastered: 0 });
+  return CARDS.reduce((counts, card) => { counts[getCardStatus(card.id)]++; return counts; },
+    { new: 0, familiar: 0, mastered: 0, improve: 0 });
 }
 function renderProgressSummary() {
   const counts = progressCounts();
   document.getElementById("statNew").textContent = counts.new;
   document.getElementById("statFamiliar").textContent = counts.familiar;
   document.getElementById("statMastered").textContent = counts.mastered;
-  document.getElementById("chkSummary").textContent = `New ${counts.new} · Familiar ${counts.familiar} · Mastered ${counts.mastered}`;
+  document.getElementById("chkSummary").textContent =
+    `New ${counts.new} · Familiar ${counts.familiar} · Mastered ${counts.mastered} · Improve ${counts.improve}`;
+  document.getElementById("headerProgress").textContent =
+    `New ${counts.new} | Familiar ${counts.familiar} | Mastered ${counts.mastered} | Improve ${counts.improve}`;
 }
 
-function buildClusterBar() {
-  const select = document.getElementById("clusterBar");
-  select.innerHTML = "";
+// If the current deck is due/improve and has emptied, fall back to all words.
+function refreshDeckForCluster() {
+  if (activeCluster !== "due" && activeCluster !== "improve") return;
+  deckQueue = cardsForCluster(activeCluster);
+  if (!deckQueue.length) { activeCluster = "all"; deckQueue = [...CARDS]; }
+  deckPos = Math.min(deckPos, deckQueue.length - 1);
+}
+
+function clusterOptions() {
   const dueCount = dueForReviewCards().length;
-  const options = [["all", "All 300 Words"], ["due", `Due for Review (${dueCount})`], ...Object.entries(CLUSTERS)];
-  options.forEach(([value, label]) => {
+  const improveCount = improveCards().length;
+  return [
+    ["all", "All 300 Words"],
+    ["due", `Due for Review (${dueCount})`],
+    ["improve", `Needs Improving (${improveCount})`],
+    ...Object.entries(CLUSTERS).filter(([key]) => key !== "all")
+  ];
+}
+function fillClusterSelect(select, selected) {
+  select.innerHTML = "";
+  clusterOptions().forEach(([value, label]) => {
     const option = document.createElement("option");
     option.value = value;
     option.textContent = label;
-    if (value === "due" && dueCount === 0) option.disabled = true;
+    if (clusterIsEmpty(value)) option.disabled = true;
     select.appendChild(option);
   });
-  select.value = activeCluster;
+  select.value = clusterIsEmpty(selected) ? "all" : selected;
+}
+
+function buildClusterBar() {
+  if (clusterIsEmpty(activeCluster)) { activeCluster = "all"; deckQueue = [...CARDS]; deckPos = 0; }
+  const select = document.getElementById("clusterBar");
+  fillClusterSelect(select, activeCluster);
   buildCommuteClusterSelect();
   select.onchange = () => {
     activeCluster = select.value;
@@ -813,18 +878,7 @@ function buildClusterBar() {
 function buildCommuteClusterSelect() {
   const select = document.getElementById("commuteClusterSelect");
   if (!select) return;
-  const selected = select.value || "all";
-  const dueCount = dueForReviewCards().length;
-  const options = [["all", "All 300 Words"], ["due", `Due for Review (${dueCount})`], ...Object.entries(CLUSTERS)];
-  select.innerHTML = "";
-  options.forEach(([value, label]) => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = label;
-    if (value === "due" && dueCount === 0) option.disabled = true;
-    select.appendChild(option);
-  });
-  select.value = selected === "due" && dueCount === 0 ? "all" : selected;
+  fillClusterSelect(select, select.value || "all");
 }
 
 function getCurrentCard() {
@@ -901,17 +955,12 @@ document.getElementById("btnNextCard").onclick = () => {
   renderCard(false);
 };
 
-// Progress status is independent of the study queue: New, Familiar, or Mastered.
+// Flashcards offer New, Familiar, or Mastered. Choosing one replaces Improve.
 [["btnStatusNew", "new"], ["btnStatusFamiliar", "familiar"], ["btnStatusMastered", "mastered"]].forEach(([buttonId, status]) => {
   document.getElementById(buttonId).onclick = () => {
     const id = getCurrentCard().id;
-    progress[id] = status;
-    statusDates[id] = { status, savedAt: new Date().toISOString() };
-    if (activeCluster === "due") {
-      deckQueue = cardsForCluster("due");
-      if (!deckQueue.length) { activeCluster = "all"; deckQueue = [...CARDS]; }
-      deckPos = Math.min(deckPos, deckQueue.length - 1);
-    }
+    setCardStatus(id, status);
+    refreshDeckForCluster();
     buildClusterBar();
     saveProgress();
     renderCard(true);
@@ -920,9 +969,9 @@ document.getElementById("btnNextCard").onclick = () => {
 document.getElementById("btnResetProgress").onclick = () => {
   progress = {};
   statusDates = {};
-  if (activeCluster === "due") { activeCluster = "all"; deckQueue = [...CARDS]; deckPos = 0; }
-  buildClusterBar();
+  refreshDeckForCluster();
   saveProgress();
+  buildClusterBar();
   renderCard(true);
 };
 
@@ -958,7 +1007,56 @@ document.getElementById("searchInput").addEventListener("input", e => {
 });
 
 // ============================================================
-// 6. TAB 2: COMMUTE AUDIO LOOP PLAYER
+// 6. IMPROVE TRACKING (single-word multiple-choice answers only)
+// ============================================================
+// A wrong answer marks the word Improve (remembering its old status).
+// A correct answer on an Improve word restores that old status.
+// Full-sentence and true/false items are not tracked.
+function recordSingleWordAnswer(card, correct) {
+  if (!card) return;
+  const id = card.id;
+  const current = getCardStatus(id);
+  if (correct && current === "improve") {
+    const before = statusDates[id]?.before;
+    if (before) {
+      progress[id] = before.status;
+      statusDates[id] = { status: before.status, savedAt: before.savedAt };
+    } else {
+      setCardStatus(id, "new");
+    }
+  } else if (!correct && current !== "improve") {
+    const before = FLASHCARD_STATUSES.includes(current)
+      ? { status: current, savedAt: statusDates[id]?.savedAt || new Date().toISOString() }
+      : null;
+    setCardStatus(id, "improve", before);
+  } else {
+    return;
+  }
+  saveProgress();
+  refreshDeckForCluster();
+  buildClusterBar();
+  renderCard(true);
+  renderProgressSummary();
+}
+
+// Tracked: Commute quiz, Listening Part 1, Reading Part 1, Reading Part 4.
+function examTargetCard(question, family) {
+  const part = Number(question.part);
+  const tracked =
+    (family === "listening" && part === 1) ||
+    (family === "reading" && (part === 1 || part === 4));
+  if (!tracked) return null;
+  // Part 4 uses exampleWord because some answers, such as 前面, are not word entries.
+  const word = part === 4 ? (question.exampleWord || question.answer) : question.imageWord;
+  return CARD_BY_HANZI[word] || null;
+}
+function recordExamAnswer(family, question, answer) {
+  const card = examTargetCard(question, question.family || family);
+  if (card) recordSingleWordAnswer(card, String(answer) === String(question.answer));
+}
+
+// ============================================================
+// 7. TAB 2: COMMUTE AUDIO LOOP PLAYER
 // ============================================================
 let commuteList = shuffled([...CARDS]);
 let commuteIdx = 0;
@@ -1088,6 +1186,7 @@ function selectCommuteAnswer(selectedCardId) {
   englishEl.textContent = commuteQuestion.example.english;
   englishEl.hidden = false;
   document.getElementById("btnCommutePlayPause").textContent = "▶ Next Word";
+  recordSingleWordAnswer(c, correct);
 }
 
 function advanceCommuteCard() {
@@ -1095,7 +1194,8 @@ function advanceCommuteCard() {
     commuteIdx++;
   } else if (document.getElementById("chkLoopCluster").checked) {
     const previousCard = commuteList[commuteList.length - 1];
-    commuteList = shuffled(cardsForCluster(document.getElementById("commuteClusterSelect").value));
+    const pool = cardsForCluster(document.getElementById("commuteClusterSelect").value);
+    commuteList = shuffled(pool.length ? pool : CARDS);
     if (commuteList.length > 1 && commuteList[0].id === previousCard?.id) {
       [commuteList[0], commuteList[1]] = [commuteList[1], commuteList[0]];
     }
@@ -1342,7 +1442,10 @@ function drawPracticeQuestion(family) {
   if(state.index>=state.items.length){state.paper=randomPaper();state.index=0;state.items=preparePaperSection(family,state.part,state.paper);}
   const q=state.items[state.index],target=document.getElementById(family==="listening"?"listeningQuestion":"readingQuestion");
   document.getElementById(family==="listening"?"listeningCounter":"readingCounter").textContent="";
-  renderExamQuestion(target,q,answer=>renderExamQuestion(target,q,()=>{},answer));
+  renderExamQuestion(target,q,answer=>{
+    recordExamAnswer(family,q,answer);
+    renderExamQuestion(target,q,()=>{},answer);
+  });
 }
 document.getElementById("listeningPartSelect").onchange=e=>practiceSet("listening",e.target.value);
 document.getElementById("readingPartSelect").onchange=e=>practiceSet("reading",e.target.value);
@@ -1374,6 +1477,7 @@ function displayMockQuestion() {
   const questionBox=document.createElement("div");host.appendChild(questionBox);
   renderExamQuestion(questionBox,q,answer=>{
     if(mock.answers[mock.index]!==undefined)return;
+    recordExamAnswer(q.family,q,answer);
     mock.answers[mock.index]=answer;
     displayMockQuestion();
   },mock.answers[mock.index]??null);
@@ -1408,7 +1512,7 @@ function startMock(){
 document.getElementById("btnStartMock").onclick=startMock;
 
 // ============================================================
-// 10. TABS, CHECKLIST (ALL 300 WORDS), THEME, & SETTINGS
+// 10. TABS, CHECKLIST (ALL 300 WORDS), THEME, EXPORT/IMPORT & SETTINGS
 // ============================================================
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.onclick = () => {
@@ -1438,7 +1542,8 @@ document.getElementById("btnChecklist").onclick = () => {
     const row = document.createElement("div");
     row.className = "check-row";
     const cardStatus = getCardStatus(c.id);
-    const status = `<span class="badge-status ${cardStatus}">${cardStatus[0].toUpperCase()}${cardStatus.slice(1)}</span>`;
+    const label = cardStatus === "improve" ? "Improve" : `${cardStatus[0].toUpperCase()}${cardStatus.slice(1)}`;
+    const status = `<span class="badge-status ${cardStatus}">${label}</span>`;
     row.innerHTML = `<b>#${c.id}</b><b>${escapeHtml(c.word_hanzi)}</b><span>${escapeHtml(c.word_pinyin)} · ${escapeHtml(c.word_english)}</span>${status}`;
     row.onclick = () => {
       activeCluster = "all";
@@ -1461,11 +1566,11 @@ document.getElementById("btnExportProgress").onclick = () => {
   CARDS.forEach(card => {
     const status = getCardStatus(card.id);
     if (statusDates[card.id]?.status !== status || !Number.isFinite(Date.parse(statusDates[card.id]?.savedAt || ""))) {
-      statusDates[card.id] = { status, savedAt: exportedAt };
+      statusDates[card.id] = { ...(statusDates[card.id] || {}), status, savedAt: exportedAt };
     }
   });
   saveProgress();
-  const payload = { format: "hsk1-progress", version: 2, exportedAt, statuses: progress, statusDates };
+  const payload = { format: "hsk1-progress", version: 3, exportedAt, statuses: progress, statusDates };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -1483,10 +1588,10 @@ document.getElementById("progressFileInput").onchange = async event => {
     const imported = JSON.parse(await file.text());
     const source = imported?.format === "hsk1-progress" ? imported.statuses : imported;
     if (!source || typeof source !== "object" || Array.isArray(source)) throw new Error("Expected an HSK progress JSON object.");
-    const replacement = {};
-    const replacementDates = {};
     const importDate = Number.isFinite(Date.parse(imported?.exportedAt || ""))
       ? new Date(imported.exportedAt).toISOString() : new Date().toISOString();
+    const replacement = {};
+    const replacementDates = {};
     for (const [id, status] of Object.entries(source)) {
       const numericId = Number(id);
       if (!Number.isInteger(numericId) || !CARDS.some(card => card.id === numericId) || !validStatuses.has(status)) {
@@ -1494,18 +1599,12 @@ document.getElementById("progressFileInput").onchange = async event => {
       }
       replacement[numericId] = status;
       const saved = imported?.statusDates?.[id];
-      replacementDates[numericId] = saved?.status === status && Number.isFinite(Date.parse(saved.savedAt))
-        ? { status, savedAt: new Date(saved.savedAt).toISOString() }
-        : { status, savedAt: importDate };
+      replacementDates[numericId] = normalizeEntry(saved?.status === status ? saved : { status }, importDate);
     }
     progress = replacement;
     statusDates = replacementDates;
     saveProgress();
-    if (activeCluster === "due") {
-      deckQueue = cardsForCluster("due");
-      if (!deckQueue.length) { activeCluster = "all"; deckQueue = [...CARDS]; }
-      deckPos = 0;
-    }
+    refreshDeckForCluster();
     buildClusterBar();
     renderCard(true);
     if (document.getElementById("checklistModal").classList.contains("open")) document.getElementById("btnChecklist").click();
@@ -1525,6 +1624,7 @@ document.getElementById("btnCloseSettings").onclick = () => {
 };
 
 // Init
+saveProgress();
 buildClusterBar();
 renderCard(false);
 renderCommuteCard();
